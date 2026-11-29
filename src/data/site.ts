@@ -444,16 +444,40 @@ export const vision: { cap: string; principes: { titre: string; texte: string; a
 /* ------------------------------------------------------------------ */
 
 /** Série vidéo quotidienne de vulgarisation publiée par GLM sur LinkedIn. */
-export const media = {
+/**
+ * Un épisode de « T’as cru ? ». La miniature se nomme semaine<N>-ep<M>.png : la bibliothèque
+ * (page /tascru/) range les épisodes par semaine d’après ce nom.
+ */
+export interface Episode {
+  miniature: string;
+  /** Texte alternatif : la phrase que la miniature met en avant. */
+  question: string;
+  /**
+   * Fichier vidéo (MP4), déposé sur l’hébergement dans www/videos/tascru/ (hors Git, voir
+   * docs/videos.md). Sans vidéo, la bibliothèque renvoie vers LinkedIn pour cet épisode.
+   */
+  video?: string;
+}
+
+export const media: {
+  nom: string;
+  surtitre: string;
+  texte: string;
+  lien: string;
+  dossierVideos: string;
+  episodes: Episode[];
+} = {
   nom: 'T’as cru\u00a0?',
   surtitre: 'Une vidéo par jour',
   texte:
     'Notre média de vulgarisation tech. Hugo, le curieux, part d’une idée reçue. Nora, l’experte, explique ce qui se passe vraiment.',
   /** Page où suivre la série : la page LinkedIn de GLM. */
   lien: 'https://www.linkedin.com/company/glmprime/',
+  /** Dossier des vidéos sur l’hébergement OVH, servi par www.glmprime.com. */
+  dossierVideos: '/videos/tascru/',
   /**
-   * Miniatures d’épisodes déjà publiés ou prêts, déposées dans src/assets/tascru/ (format 1080 × 1350).
-   * `question` sert de texte alternatif : la phrase que la miniature met en avant.
+   * Épisodes déjà publiés ou prêts, du plus récent au plus ancien. Miniatures déposées dans
+   * src/assets/tascru/ (format 1080 × 1350).
    */
   episodes: [
     {
@@ -521,4 +545,4 @@ export const media = {
         'L’IA est en panne\u00a0? Hugo\u00a0: « Elle m’a juste écrit un texte au lieu de réserver\u00a0! »',
     },
   ],
-} as const;
+};
