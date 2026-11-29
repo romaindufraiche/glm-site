@@ -71,15 +71,11 @@ test.describe('Page d’accueil', () => {
     await expect(page.locator('#compte')).toHaveText(String(total).padStart(2, '0'));
   });
 
-  test('présente « T’as cru ? » en roue d’épisodes, et chaque miniature ouvre le lecteur', async ({
-    page,
-  }) => {
+  test('« T’as cru ? » : un onglet par thème, et chaque miniature ouvre le lecteur', async ({ page }) => {
     await page.goto('/');
     const section = page.locator('#tascru');
     await expect(section.getByRole('heading', { level: 2 })).toContainText('T’as cru');
     await expect(section).toContainText('Une vidéo par jour');
-    const cartes = section.locator('.carte-ep__bouton');
-    await expect(cartes).toHaveCount(media.episodes.length);
     await expect(section.getByRole('link', { name: 'Tous les épisodes' })).toHaveAttribute(
       'href',
       '/tascru/',
@@ -89,16 +85,29 @@ test.describe('Page d’accueil', () => {
       'https://www.linkedin.com/company/glmprime/',
     );
 
-    // La roue tourne au défilement : la fiche suit l’épisode qui passe devant.
-    await expect(page.locator('html')).not.toHaveClass(/chargement/, { timeout: 10_000 });
-    await aller(page, '#tascru', 0.5);
-    await expect(page.locator('#roue-titre')).not.toHaveText(media.episodes[0]?.titre ?? '');
+    // Un onglet par semaine ; le thème le plus récent est affiché d’abord.
+    const onglets = section.getByRole('tab');
+    const semaines = [...new Set(media.episodes.map((e) => e.semaine))].sort((a, b) => b - a);
+    await expect(onglets).toHaveCount(semaines.length);
+    await expect(onglets.first()).toHaveAttribute('aria-selected', 'true');
+    const parSemaine = (n: number | undefined) => media.episodes.filter((e) => e.semaine === n).length;
+    await expect(section.getByRole('tabpanel').locator('.ep')).toHaveCount(parSemaine(semaines[0]));
+
+    // Choisir un autre thème affiche ses épisodes.
+    await onglets.nth(1).click();
+    await expect(onglets.nth(1)).toHaveAttribute('aria-selected', 'true');
+    const panneau = section.getByRole('tabpanel');
+    await expect(panneau).toHaveCount(1);
+    await expect(panneau.locator('.ep')).toHaveCount(parSemaine(semaines[1]));
 
     // Le lecteur s’ouvre sur l’épisode, et se ferme avec Échap.
-    await cartes.first().dispatchEvent('click');
+    const premier = media.episodes
+      .filter((e) => e.semaine === semaines[1])
+      .sort((a, b) => a.numero - b.numero)[0];
+    await panneau.locator('.ep__bouton').first().click();
     const lecteur = page.locator('#lecteur');
     await expect(lecteur).toBeVisible();
-    await expect(lecteur.getByRole('heading')).toHaveText(media.episodes[0]?.titre ?? '');
+    await expect(lecteur.getByRole('heading')).toHaveText(premier?.titre ?? '');
     await page.keyboard.press('Escape');
     await expect(lecteur).toBeHidden();
   });
