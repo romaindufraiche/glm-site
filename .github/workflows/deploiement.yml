@@ -102,11 +102,9 @@ jobs:
           # Le dossier distant devient une copie exacte de dist/ (anciens fichiers supprimés).
           # La configuration du formulaire et le dossier des limites d’envoi sont à côté de www/ :
           # ils ne sont jamais touchés. .well-known/acme-challenge/ (validation des certificats) est
-          # préservé ; le reste de .well-known/ (security.txt) vient du site construit. Les vidéos,
-          # déposées à la main dans videos/ (hors Git, voir docs/videos.md), sont préservées aussi.
+          # préservé ; le reste de .well-known/ (security.txt) vient du site construit.
           rsync --recursive --links --perms --chmod=D755,F644 --compress --checksum \
-            --delete --delay-updates --exclude='.well-known/acme-challenge/' --exclude='/videos/' \
-            --itemize-changes \
+            --delete --delay-updates --exclude='.well-known/acme-challenge/' --itemize-changes \
             -e "$ssh_cmd" dist/ "$cible:$DOSSIER_DISTANT/"
 
       - name: Nettoyer la clé

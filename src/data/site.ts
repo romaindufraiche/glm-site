@@ -445,18 +445,18 @@ export const vision: { cap: string; principes: { titre: string; texte: string; a
 
 /** Série vidéo quotidienne de vulgarisation publiée par GLM sur LinkedIn. */
 /**
- * Un épisode de « T’as cru ? ». La miniature se nomme semaine<N>-ep<M>.png : la bibliothèque
- * (page /tascru/) range les épisodes par semaine d’après ce nom.
+ * Un épisode de « T’as cru ? ». Sa miniature (1080 × 1350) est src/assets/tascru/semaine<N>-ep<M>.png ;
+ * sa vidéo, quand elle est en ligne, s’appelle semaine<N>-ep<M>.mp4 sur l’hébergement des vidéos.
  */
 export interface Episode {
-  miniature: string;
-  /** Texte alternatif : la phrase que la miniature met en avant. */
-  question: string;
-  /**
-   * Fichier vidéo (MP4), déposé sur l’hébergement dans www/videos/tascru/ (hors Git, voir
-   * docs/videos.md). Sans vidéo, la bibliothèque renvoie vers LinkedIn pour cet épisode.
-   */
-  video?: string;
+  semaine: number;
+  numero: number;
+  /** L’idée reçue, en titre de la miniature. */
+  titre: string;
+  /** Ce que dit Hugo sur la miniature. */
+  replique: string;
+  /** La vidéo est déposée sur l’hébergement des vidéos (voir docs/videos.md). */
+  video?: boolean;
 }
 
 export const media: {
@@ -464,7 +464,8 @@ export const media: {
   surtitre: string;
   texte: string;
   lien: string;
-  dossierVideos: string;
+  videos: string | undefined;
+  themes: Record<number, string>;
   episodes: Episode[];
 } = {
   nom: 'T’as cru\u00a0?',
@@ -473,76 +474,272 @@ export const media: {
     'Notre média de vulgarisation tech. Hugo, le curieux, part d’une idée reçue. Nora, l’experte, explique ce qui se passe vraiment.',
   /** Page où suivre la série : la page LinkedIn de GLM. */
   lien: 'https://www.linkedin.com/company/glmprime/',
-  /** Dossier des vidéos sur l’hébergement OVH, servi par www.glmprime.com. */
-  dossierVideos: '/videos/tascru/',
   /**
-   * Épisodes déjà publiés ou prêts, du plus récent au plus ancien. Miniatures déposées dans
-   * src/assets/tascru/ (format 1080 × 1350).
+   * Adresse du dossier des vidéos (bucket Google Cloud Storage ou NAS), terminée par « / ».
+   * Tant qu’elle n’est pas renseignée, une miniature ouvre l’épisode en grand avec un lien vers
+   * LinkedIn ; dès qu’elle l’est, elle lance la vidéo. Voir docs/videos.md.
    */
+  videos: undefined,
+  /** Le thème de chaque semaine, tel qu’il figure en haut des miniatures. */
+  themes: {
+    2: 'Ouvrir le capot de l’IA',
+    3: 'Comment une IA lit et écrit',
+    4: 'La machine derrière l’IA',
+    5: 'Où vivent les données',
+    6: 'Les métiers de la data',
+    7: 'Gouvernance et qualité des données',
+    8: 'Gérer un projet',
+    9: 'Créer son entreprise',
+  },
+  /** Du plus récent au plus ancien. */
   episodes: [
     {
-      miniature: 'semaine4-ep3.png',
-      question:
-        'Une usine de puces en quelques mois\u00a0? Hugo\u00a0: « On construit en France, et c’est réglé\u00a0! »',
+      semaine: 9,
+      numero: 2,
+      titre: 'Auto-entrepreneur, pas une vraie boîte\u00a0?',
+      replique: 'Un petit boulot à côté\u00a0!',
     },
     {
-      miniature: 'semaine4-ep2.png',
-      question:
-        'Une puce, c’est du plastique\u00a0? Hugo\u00a0: « Un bout de plastique noir avec des pattes\u00a0! »',
+      semaine: 9,
+      numero: 1,
+      titre: 'SAS ou SARL, c’est pareil\u00a0?',
+      replique: 'Juste quatre lettres différentes\u00a0!',
     },
     {
-      miniature: 'semaine4-ep1.png',
-      question:
-        'L’IA, c’est un jeu vidéo\u00a0? Hugo\u00a0: « Elle tourne sur des cartes graphiques, donc… »',
+      semaine: 8,
+      numero: 5,
+      titre: 'La mise en prod, c’est un bouton\u00a0?',
+      replique: 'On appuie, et c’est fini\u00a0!',
     },
     {
-      miniature: 'semaine3-ep5.png',
-      question:
-        'Réentraîner l’IA avec mes docs\u00a0? Hugo\u00a0: « Je commande des cartes graphiques\u00a0! »',
+      semaine: 8,
+      numero: 4,
+      titre: 'Un sprint, c’est l’épuisement\u00a0?',
+      replique: 'On bosse jour et nuit\u00a0!',
+    },
+    { semaine: 8, numero: 3, titre: 'Agile, c’est sans plan\u00a0?', replique: 'On improvise\u00a0!' },
+    {
+      semaine: 8,
+      numero: 2,
+      titre: 'Le cycle en V, c’est dépassé\u00a0?',
+      replique: 'Une méthode de dinosaure\u00a0!',
     },
     {
-      miniature: 'semaine3-ep4.png',
-      question:
-        'L’IA m’a trouvé un livre… qui existe\u00a0? Hugo\u00a0: « Titre, auteur, année\u00a0: tout y est\u00a0! »',
+      semaine: 8,
+      numero: 1,
+      titre: 'On fonce, on verra en route\u00a0?',
+      replique: 'Pas besoin de plan\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine3-ep3.png',
-      question: 'Un robot dans ChatGPT\u00a0? Hugo\u00a0: « Il y a un robot géant caché dans l’IA\u00a0? »',
+      semaine: 7,
+      numero: 5,
+      titre: 'Sans les noms, c’est anonyme\u00a0?',
+      replique: 'J’ai supprimé la colonne des noms\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine3-ep2.png',
-      question:
-        'L’IA a un dictionnaire\u00a0? Hugo\u00a0: « Elle connaît la définition de chaque mot\u00a0! »',
+      semaine: 7,
+      numero: 4,
+      titre: 'Le RGPD, c’est des cookies\u00a0?',
+      replique: 'Je clique “accepter” et basta\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine3-ep1.png',
-      question:
-        'L’IA ne sait même pas lire\u00a0? Hugo\u00a0: « Elle ne sait même pas compter les lettres\u00a0! »',
+      semaine: 7,
+      numero: 3,
+      titre: 'Chaque service a son chiffre\u00a0?',
+      replique: 'Chacun son chiffre, c’est normal\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine2-ep5.png',
-      question:
-        'Supprimée, c’est effacé\u00a0? Hugo\u00a0: « Je supprime, et pouf\u00a0! Disparue pour toujours\u00a0! »',
+      semaine: 7,
+      numero: 2,
+      titre: 'Une petite erreur, ça ne change rien\u00a0?',
+      replique: 'Personne ne verra la différence\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine2-ep4.png',
-      question:
-        'Je l’ai corrigée, elle a appris\u00a0? Hugo\u00a0: « Demain, il le saura pour tout le monde\u00a0! »',
+      semaine: 7,
+      numero: 1,
+      titre: 'La gouvernance, c’est de la paperasse\u00a0?',
+      replique: 'Des règles pour ralentir tout le monde\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine2-ep3.png',
-      question:
-        'L’IA a un vrai cerveau\u00a0? Hugo\u00a0: « Elle a des neurones, donc elle pense comme nous\u00a0! »',
+      semaine: 6,
+      numero: 5,
+      titre: 'Le CDO, c’est le chef du wifi\u00a0?',
+      replique: 'Celui qui gère le wifi\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine2-ep2.png',
-      question:
-        'ChatGPT recopie ses réponses\u00a0? Hugo\u00a0: « C’est une énorme base de données de réponses\u00a0! »',
+      semaine: 6,
+      numero: 4,
+      titre: 'Le data manager, c’est le chef\u00a0?',
+      replique: 'Il donne les ordres\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine2-ep1.png',
-      question:
-        'L’IA est en panne\u00a0? Hugo\u00a0: « Elle m’a juste écrit un texte au lieu de réserver\u00a0! »',
+      semaine: 6,
+      numero: 3,
+      titre: 'Le data scientist prédit l’avenir\u00a0?',
+      replique: 'Comme une boule de cristal\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 6,
+      numero: 2,
+      titre: 'Engineer, analyst\u00a0: c’est pareil\u00a0?',
+      replique: 'Juste un titre plus classe\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 6,
+      numero: 1,
+      titre: 'Data analyst\u00a0: des jolis graphiques\u00a0?',
+      replique: 'Un camembert, et c’est plié\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 5,
+      numero: 5,
+      titre: 'Un data lake, c’est un vrai lac\u00a0?',
+      replique: 'Un lac sous le data center, pour refroidir\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 5,
+      numero: 4,
+      titre: 'Mon tableau de bord est magique\u00a0?',
+      replique: 'Il se met à jour tout seul\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 5,
+      numero: 3,
+      titre: 'Le SQL, c’est illisible\u00a0?',
+      replique: 'Un langage de développeurs, pas pour moi\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 5,
+      numero: 2,
+      titre: 'Une base de données, c’est un Excel\u00a0?',
+      replique: 'Je gère tout avec un tableur\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 5,
+      numero: 1,
+      titre: 'Mes photos sont dans les nuages\u00a0?',
+      replique: 'Personne ne sait où, c’est génial\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 4,
+      numero: 5,
+      titre: 'Une question, une bouteille d’eau\u00a0?',
+      replique: 'J’arrête l’IA\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 4,
+      numero: 4,
+      titre: 'La RAM coûte une fortune\u00a0?',
+      replique: 'C’est encore les vendeurs qui se gavent\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 4,
+      numero: 3,
+      titre: 'Une usine de puces en quelques mois\u00a0?',
+      replique: 'On construit en France, et c’est réglé\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 4,
+      numero: 2,
+      titre: 'Une puce, c’est du plastique\u00a0?',
+      replique: 'Un bout de plastique noir avec des pattes\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 4,
+      numero: 1,
+      titre: 'L’IA, c’est un jeu vidéo\u00a0?',
+      replique: 'Elle tourne sur des cartes graphiques, donc…',
+      video: true,
+    },
+    {
+      semaine: 3,
+      numero: 5,
+      titre: 'Réentraîner l’IA avec mes docs\u00a0?',
+      replique: 'Je commande des cartes graphiques\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 3,
+      numero: 4,
+      titre: 'L’IA m’a trouvé un livre… qui existe\u00a0?',
+      replique: 'Titre, auteur, année\u00a0: tout y est\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 3,
+      numero: 3,
+      titre: 'Un robot dans ChatGPT\u00a0?',
+      replique: 'Il y a un robot géant caché dans l’IA\u00a0?',
+      video: true,
+    },
+    {
+      semaine: 3,
+      numero: 2,
+      titre: 'L’IA a un dictionnaire\u00a0?',
+      replique: 'Elle connaît la définition de chaque mot\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 3,
+      numero: 1,
+      titre: 'L’IA ne sait même pas lire\u00a0?',
+      replique: 'Elle ne sait même pas compter les lettres\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 2,
+      numero: 5,
+      titre: 'Supprimée, c’est effacé\u00a0?',
+      replique: 'Je supprime, et pouf\u00a0! Disparue pour toujours\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 2,
+      numero: 4,
+      titre: 'Je l’ai corrigée, elle a appris\u00a0?',
+      replique: 'Demain, il le saura pour tout le monde\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 2,
+      numero: 3,
+      titre: 'L’IA a un vrai cerveau\u00a0?',
+      replique: 'Elle a des neurones, donc elle pense comme nous\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 2,
+      numero: 2,
+      titre: 'ChatGPT recopie ses réponses\u00a0?',
+      replique: 'C’est une énorme base de données de réponses\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 2,
+      numero: 1,
+      titre: 'L’IA est en panne\u00a0?',
+      replique: 'Elle m’a juste écrit un texte au lieu de réserver\u00a0!',
+      video: true,
     },
   ],
 };
