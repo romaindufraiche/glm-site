@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 for (const chemin of [
   '/',
   '/contact/',
+  '/tascru/',
   '/mentions-legales/',
   '/confidentialite/',
   '/message-envoye/',
