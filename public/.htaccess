@@ -40,6 +40,12 @@ ErrorDocument 404 /404.html
   <If "%{REQUEST_URI} =~ m#^/_astro/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </If>
+  # Vidéos de « T’as cru ? » (déposées à la main dans videos/, voir docs/videos.md) : cache d'un mois,
+  # et lisibles aussi depuis la copie du site sur GitHub Pages.
+  <If "%{REQUEST_URI} =~ m#^/videos/#">
+    Header set Cache-Control "public, max-age=2592000"
+    Header always set Cross-Origin-Resource-Policy "cross-origin"
+  </If>
   # Pages HTML, service worker de désinstallation et script PHP : toujours revalidés.
   <FilesMatch "\.(html|php)$|^sw\.js$">
     Header set Cache-Control "no-cache"

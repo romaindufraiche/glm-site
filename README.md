@@ -111,6 +111,8 @@ d’ouvrir le site : voir [docs/securite.md](docs/securite.md).
 
 Démos de projets sur sous-domaine (demo1.glmprime.com…) : voir [docs/demos.md](docs/demos.md).
 
+Vidéos de « T’as cru ? » (page /tascru/, hébergement des fichiers) : voir [docs/videos.md](docs/videos.md).
+
 ## Mise en ligne sur OVH
 
 ### Première installation
