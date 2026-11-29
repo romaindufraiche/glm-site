@@ -16,6 +16,8 @@ import {
 } from '../data/site';
 import { hebergement, lien, projetsAffiches } from '../lib/hebergement';
 import { imageDe } from '../lib/images';
+import { episodes } from '../lib/episodes';
+import LecteurEpisode from '../components/LecteurEpisode.astro';
 
 const deux = (n: number) => String(n).padStart(2, '0');
 
@@ -55,16 +57,15 @@ const projets = await Promise.all(
   }),
 );
 
-// Le manège doit compter au moins huit miniatures pour tourner en boucle : avec moins d’épisodes,
-// ils sont répétés, et les copies sont masquées aux lecteurs d’écran.
-const episodes = media.episodes.map((episode) => ({
-  ...episode,
-  image: imageDe('tascru', episode.miniature),
-}));
-const manege = [
-  ...episodes.map((e) => ({ ...e, copie: false })),
-  ...(episodes.length < 8 ? episodes.map((e) => ({ ...e, copie: true })) : []),
-];
+// La roue des épisodes : chaque miniature ouvre le lecteur (vidéo, ou l’épisode en grand).
+const roue = await Promise.all(
+  episodes.map(async (episode) => ({
+    ...episode,
+    grande: (await getImage({ src: episode.image, width: 720, format: 'webp' })).src,
+    theme: `${media.themes[episode.semaine] ?? media.nom} · semaine ${episode.semaine}, épisode ${episode.numero}`,
+  })),
+);
+const premier = roue[0];
 const lienWhatsApp = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(contact.whatsappMessage)}`;
 
 const motsCap = vision.cap.split(' ');
@@ -432,24 +433,37 @@ const lettresContact = [...accueil.contact.titre];
             </h2>
             <p>{media.texte}</p>
           </div>
-          <div class="manege">
-            <ul
-              class:list={['manege__axe', { 'manege__axe--large': manege.length > 8 }]}
-              id="manege"
-              role="list"
-            >
-              {manege.map((episode) => (
-                <li class="episode" aria-hidden={episode.copie ? 'true' : undefined}>
-                  <Image
-                    src={episode.image}
-                    alt={episode.copie ? '' : `Miniature T’as cru : ${episode.question}`}
-                    widths={[360, 720]}
-                    sizes="(max-width: 48rem) 30vw, 13rem"
-                    loading="lazy"
-                  />
+          <div class="roue">
+            <ul class="roue__axe" id="roue" role="list" aria-label={`Les ${roue.length} épisodes`}>
+              {roue.map((episode) => (
+                <li class="carte-ep">
+                  <button
+                    class="carte-ep__bouton"
+                    type="button"
+                    data-lecteur
+                    data-titre={episode.titre}
+                    data-replique={episode.replique}
+                    data-theme={episode.theme}
+                    data-image={episode.grande}
+                    data-video={episode.video}
+                    aria-label={`${episode.video ? 'Regarder' : 'Voir'} : ${episode.alt}`}
+                  >
+                    <Image src={episode.image} alt="" widths={[360]} sizes="12rem" loading="lazy" />
+                  </button>
                 </li>
               ))}
             </ul>
+          </div>
+          <div class="roue__fiche" id="roue-fiche" aria-live="polite">
+            <p class="roue__compte">
+              <span id="roue-rang">01</span> / {String(roue.length).padStart(2, '0')}
+            </p>
+            <p class="roue__theme" id="roue-theme">
+              {premier?.theme}
+            </p>
+            <p class="roue__titre" id="roue-titre">
+              {premier?.titre}
+            </p>
           </div>
           <div class="tascru__pied">
             <a class="bouton bouton--aplat" href={lien('/tascru/')}>
@@ -566,6 +580,8 @@ const lettresContact = [...accueil.contact.titre];
         </div>
       </section>
     </main>
+
+    <LecteurEpisode />
 
     <script>
       import '../scripts/accueil/scene.js';

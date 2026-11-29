@@ -1,4 +1,4 @@
-/* Chorégraphie au défilement : chargeur, sections épinglées, anneau des projets, manège T’as cru. */
+/* Chorégraphie au défilement : chargeur, sections épinglées, anneau des projets, roue T’as cru. */
 (function () {
   'use strict';
   var racine = document.documentElement;
@@ -361,29 +361,62 @@
   })();
 
   /* ============================================================ */
-  /* T’as cru ? : le manège des épisodes                          */
+  /* T’as cru ? : la roue des épisodes                            */
+  /* Les miniatures, posées sur la tranche, forment une roue qui  */
+  /* tourne au défilement. Celle qui passe devant se retourne     */
+  /* face au visiteur et sort de la roue ; la fiche donne son     */
+  /* titre. Un clic ouvre le lecteur (LecteurEpisode.astro).      */
   /* ============================================================ */
   (function () {
     var el = $('#tascru');
-    var axe = $('#manege');
-    var eps = $$('.episode', el);
-    var m = { R: 500 };
+    var cartes = $$('.carte-ep', el);
+    var boutons = $$('.carte-ep__bouton', el);
+    var rang = $('#roue-rang');
+    var theme = $('#roue-theme');
+    var titre = $('#roue-titre');
+    var n = cartes.length;
+    var pas = 360 / n;
+    var m = { R: 300, l: 160 };
+    var actif = -1;
     enregistrer(
       el,
       function (p) {
-        var phi = -20 - p * 300;
-        axe.style.transform = 'rotateX(-9deg) rotateY(' + phi.toFixed(2) + 'deg)';
-        eps.forEach(function (e, i) {
-          var a = i * (360 / eps.length);
-          e.style.transform = 'rotateY(' + a + 'deg) translateZ(' + m.R + 'px)';
-          // Les cartes vues de dos (à l’arrière du manège) s’effacent.
-          var face = Math.cos(((a + phi) * Math.PI) / 180);
-          e.style.opacity = (0.18 + 0.82 * lin(face, -0.2, 0.35)).toFixed(3);
+        // Un tour complet, moins une miniature : la dernière s’arrête devant.
+        var phi = -lisse(0.06, 0.94, p) * (360 - pas);
+        cartes.forEach(function (c, i) {
+          var theta = i * pas + phi;
+          // Écart à l’avant de la roue, ramené entre -180° et 180°.
+          var d = theta - 360 * Math.round(theta / 360);
+          var k = 1 - lin(Math.abs(d), 0, pas * 1.4);
+          k = k * k * (3 - 2 * k);
+          c.style.transform =
+            'rotateY(' +
+            theta.toFixed(2) +
+            'deg) translateZ(' +
+            (m.R + k * m.l * 0.75).toFixed(1) +
+            'px) translateY(' +
+            (-k * m.l * 0.12).toFixed(1) +
+            'px) rotateY(' +
+            ((1 - k) * 90).toFixed(2) +
+            'deg) scale(' +
+            (1 + k * 0.45).toFixed(3) +
+            ')';
         });
+        var a = Math.min(n - 1, Math.round(-phi / pas));
+        if (a !== actif) {
+          actif = a;
+          var d = boutons[a].dataset;
+          rang.textContent = String(a + 1).padStart(2, '0');
+          theme.textContent = d.theme;
+          titre.textContent = d.titre;
+          boutons.forEach(function (b, i) {
+            b.classList.toggle('est-actif', i === a);
+          });
+        }
       },
       function () {
-        var l = eps[0].offsetWidth;
-        m.R = (l * 1.08) / (2 * Math.tan(Math.PI / eps.length));
+        m.l = cartes[0].offsetWidth;
+        m.R = m.l * 1.55;
       },
     );
   })();
