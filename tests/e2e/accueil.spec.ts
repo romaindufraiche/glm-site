@@ -71,14 +71,15 @@ test.describe('Page d’accueil', () => {
     await expect(page.locator('#compte')).toHaveText(String(total).padStart(2, '0'));
   });
 
-  test('présente la série vidéo « T’as cru ? » avec des miniatures d’épisodes', async ({ page }) => {
+  test('présente « T’as cru ? » en roue d’épisodes, et chaque miniature ouvre le lecteur', async ({
+    page,
+  }) => {
     await page.goto('/');
     const section = page.locator('#tascru');
     await expect(section.getByRole('heading', { level: 2 })).toContainText('T’as cru');
     await expect(section).toContainText('Une vidéo par jour');
-    await expect(section.getByRole('img', { name: /^Miniature T’as cru/ })).toHaveCount(
-      media.episodes.length,
-    );
+    const cartes = section.locator('.carte-ep__bouton');
+    await expect(cartes).toHaveCount(media.episodes.length);
     await expect(section.getByRole('link', { name: 'Tous les épisodes' })).toHaveAttribute(
       'href',
       '/tascru/',
@@ -87,20 +88,33 @@ test.describe('Page d’accueil', () => {
       'href',
       'https://www.linkedin.com/company/glmprime/',
     );
+
+    // La roue tourne au défilement : la fiche suit l’épisode qui passe devant.
+    await expect(page.locator('html')).not.toHaveClass(/chargement/, { timeout: 10_000 });
+    await aller(page, '#tascru', 0.5);
+    await expect(page.locator('#roue-titre')).not.toHaveText(media.episodes[0]?.titre ?? '');
+
+    // Le lecteur s’ouvre sur l’épisode, et se ferme avec Échap.
+    await cartes.first().dispatchEvent('click');
+    const lecteur = page.locator('#lecteur');
+    await expect(lecteur).toBeVisible();
+    await expect(lecteur.getByRole('heading')).toHaveText(media.episodes[0]?.titre ?? '');
+    await page.keyboard.press('Escape');
+    await expect(lecteur).toBeHidden();
   });
 
   test('la bibliothèque « T’as cru ? » range tous les épisodes par semaine', async ({ page }) => {
     await page.goto('/tascru/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('T’as cru');
     await expect(page.locator('.episode')).toHaveCount(media.episodes.length);
-    const semaines = new Set(media.episodes.map((e) => /^semaine(\d+)/.exec(e.miniature)?.[1]));
-    await expect(page.getByRole('heading', { level: 2, name: /^Semaine \d+$/ })).toHaveCount(semaines.size);
-    // Les épisodes sans vidéo hébergée renvoient vers LinkedIn ; les autres ont un lecteur.
-    const avecVideo = media.episodes.filter((e) => e.video).length;
-    await expect(page.locator('.episode video')).toHaveCount(avecVideo);
-    await expect(page.getByRole('link', { name: /Voir sur LinkedIn/ })).toHaveCount(
-      media.episodes.length - avecVideo,
-    );
+    const semaines = new Set(media.episodes.map((e) => e.semaine));
+    await expect(page.getByRole('heading', { level: 2, name: /^Semaine \d+/ })).toHaveCount(semaines.size);
+    // Tant que l’hébergement des vidéos n’est pas renseigné, aucune vidéo n’est proposée.
+    const avecVideo = media.videos ? media.episodes.filter((e) => e.video).length : 0;
+    await expect(page.locator('.episode [data-video]')).toHaveCount(avecVideo);
+    await page.locator('.episode__media').first().click();
+    await expect(page.locator('#lecteur')).toBeVisible();
+    await expect(page.locator('#lecteur').getByRole('link', { name: /LinkedIn/ })).toBeVisible();
   });
 
   test('les photos de l’équipe sont nettes, et passent en couleur au survol', async ({ page, isMobile }) => {
