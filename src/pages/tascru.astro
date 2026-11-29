@@ -3,39 +3,25 @@ import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Surtitre from '../components/Surtitre.astro';
 import Bouton from '../components/Bouton.astro';
-import { media, siteMeta } from '../data/site';
-import { hebergement, lien } from '../lib/hebergement';
-import { imageDe } from '../lib/images';
+import LecteurEpisode from '../components/LecteurEpisode.astro';
+import { media } from '../data/site';
+import { lien } from '../lib/hebergement';
+import { episodes } from '../lib/episodes';
 
-// Les vidéos sont sur l’hébergement OVH : chemin du site chez OVH, adresse complète depuis GitHub Pages.
-const adresseVideo = (fichier: string) =>
-  hebergement.cible === 'ovh'
-    ? lien(`${media.dossierVideos}${fichier}`)
-    : `${siteMeta.url}${media.dossierVideos}${fichier}`;
-
-const episodes = await Promise.all(
-  media.episodes.map(async (episode) => {
-    const nom = /^semaine(\d+)-ep(\d+)\./.exec(episode.miniature);
-    if (!nom) throw new Error(`Miniature mal nommée (attendu semaine<N>-ep<M>.png) : ${episode.miniature}`);
-    const image = imageDe('tascru', episode.miniature);
-    const affiche = episode.video ? await getImage({ src: image, width: 720, format: 'webp' }) : undefined;
-    return {
-      ...episode,
-      semaine: Number(nom[1]),
-      numero: Number(nom[2]),
-      image,
-      affiche,
-      video: episode.video ? adresseVideo(episode.video) : undefined,
-    };
-  }),
+const fiches = await Promise.all(
+  episodes.map(async (episode) => ({
+    ...episode,
+    grande: (await getImage({ src: episode.image, width: 720, format: 'webp' })).src,
+  })),
 );
 
 // Une rangée par semaine, la plus récente d’abord.
-const semaines = [...new Set(episodes.map((e) => e.semaine))]
+const semaines = [...new Set(fiches.map((e) => e.semaine))]
   .sort((a, b) => b - a)
   .map((semaine) => ({
     semaine,
-    episodes: episodes.filter((e) => e.semaine === semaine).sort((a, b) => b.numero - a.numero),
+    theme: media.themes[semaine],
+    episodes: fiches.filter((e) => e.semaine === semaine).sort((a, b) => b.numero - a.numero),
   }));
 ---
 
@@ -54,47 +40,37 @@ const semaines = [...new Set(episodes.map((e) => e.semaine))]
         </p>
       </header>
 
-      {semaines.map(({ semaine, episodes }) => (
+      {semaines.map(({ semaine, theme, episodes }) => (
         <section class="semaine" aria-labelledby={`semaine-${semaine}`}>
           <h2 class="semaine__titre" id={`semaine-${semaine}`}>
             Semaine {semaine}
+            {theme && <span class="semaine__theme">{theme}</span>}
           </h2>
           <ul class="semaine__episodes" role="list">
             {episodes.map((episode) => (
               <li class="episode">
-                {episode.video ? (
-                  <video
-                    class="episode__media"
-                    controls
-                    playsinline
-                    preload="none"
-                    poster={episode.affiche?.src}
-                    width="1080"
-                    height="1350"
-                    aria-label={`Épisode ${episode.numero} : ${episode.question}`}
-                  >
-                    <source src={episode.video} type="video/mp4" />
-                  </video>
-                ) : (
-                  <a
-                    class="episode__media episode__lien"
-                    href={media.lien}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Image
-                      src={episode.image}
-                      alt={`Miniature : ${episode.question}`}
-                      widths={[360, 720]}
-                      sizes="(max-width: 40rem) 46vw, 14rem"
-                      loading="lazy"
-                    />
-                    <span class="episode__voir">Voir sur LinkedIn</span>
-                  </a>
-                )}
+                <button
+                  class="episode__media"
+                  type="button"
+                  data-lecteur
+                  data-titre={episode.titre}
+                  data-replique={episode.replique}
+                  data-theme={`${theme ?? media.nom} · semaine ${semaine}, épisode ${episode.numero}`}
+                  data-image={episode.grande}
+                  data-video={episode.video}
+                >
+                  <Image
+                    src={episode.image}
+                    alt={episode.alt}
+                    widths={[360, 720]}
+                    sizes="(max-width: 40rem) 46vw, 14rem"
+                    loading="lazy"
+                  />
+                  <span class="episode__voir">{episode.video ? '▶ Regarder' : 'Voir l’épisode'}</span>
+                </button>
                 <p class="episode__legende">
                   <span class="episode__numero">Épisode {episode.numero}</span>
-                  {episode.question}
+                  {episode.titre}
                 </p>
               </li>
             ))}
@@ -112,6 +88,7 @@ const semaines = [...new Set(episodes.map((e) => e.semaine))]
       </footer>
     </div>
   </article>
+  <LecteurEpisode />
 </BaseLayout>
 
 <style>
@@ -151,7 +128,20 @@ const semaines = [...new Set(episodes.map((e) => e.semaine))]
   }
 
   .semaine__titre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
     font-size: var(--fs-h3);
+  }
+
+  .semaine__theme {
+    font-family: var(--font-texte);
+    font-size: var(--fs-petit);
+    font-weight: var(--fw-regular);
+    letter-spacing: var(--ls-surtitre);
+    text-transform: uppercase;
+    color: var(--texte-doux);
   }
 
   .semaine__episodes {
@@ -170,19 +160,19 @@ const semaines = [...new Set(episodes.map((e) => e.semaine))]
   }
 
   .episode__media {
+    position: relative;
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 1080 / 1350;
-    background: var(--nuit);
-  }
-
-  .episode__lien {
-    position: relative;
+    padding: 0;
+    border: 0;
     overflow: hidden;
+    background: var(--nuit);
+    cursor: pointer;
   }
 
-  .episode__lien :global(img) {
+  .episode__media :global(img) {
     display: block;
     width: 100%;
     height: 100%;
@@ -202,13 +192,13 @@ const semaines = [...new Set(episodes.map((e) => e.semaine))]
     transition: transform var(--dur-court) var(--ease);
   }
 
-  .episode__lien:hover :global(img),
-  .episode__lien:focus-visible :global(img) {
+  .episode__media:hover :global(img),
+  .episode__media:focus-visible :global(img) {
     transform: scale(1.03);
   }
 
-  .episode__lien:hover .episode__voir,
-  .episode__lien:focus-visible .episode__voir {
+  .episode__media:hover .episode__voir,
+  .episode__media:focus-visible .episode__voir {
     transform: none;
   }
 
@@ -229,7 +219,7 @@ const semaines = [...new Set(episodes.map((e) => e.semaine))]
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .episode__lien :global(img),
+    .episode__media :global(img),
     .episode__voir {
       transition: none;
     }
