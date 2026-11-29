@@ -957,201 +957,236 @@ button:focus-visible {
 }
 
 /* ================================================================ */
-/* T’as cru ? : un thème par semaine, ses épisodes en arc            */
+/* T’as cru ? : la galerie, une salle par thème                       */
 /* ================================================================ */
 #tascru {
-  height: auto;
+  height: 900vh;
 }
-#tascru .etage {
-  position: relative;
-  height: auto;
-  min-height: 100vh;
-  min-height: 100svh;
-  overflow: visible;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  gap: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-  padding: calc(var(--nav-h) + 2.5rem) 0 3.5rem;
+/* Le couloir : le point de fuite est au centre de l’écran, là où s’affiche le thème. */
+.galerie {
+  position: absolute;
+  inset: 0;
+  perspective: 900px;
+  perspective-origin: 50% 52%;
+  overflow: hidden;
 }
-.tascru__tete {
-  display: grid;
-  justify-items: center;
-  text-align: center;
-  gap: 0.6rem;
-  padding: 0 var(--gutter);
+.galerie__monde {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
 }
-.tascru__tete h2 {
-  font-size: clamp(2.8rem, 1.6rem + 4.5vw, 6rem);
-  line-height: 0.95;
+.galerie__mur,
+.galerie__sol,
+.galerie__plafond {
+  position: absolute;
+  left: 0;
+  top: 0;
+  backface-visibility: hidden;
 }
-.tascru__tete p {
-  color: var(--encre-douce);
-  max-width: 34rem;
+.galerie__mur {
+  background:
+    linear-gradient(to bottom, rgb(11 21 51 / 0.05), transparent 12%, transparent 88%, rgb(11 21 51 / 0.08)),
+    #efe9dd;
 }
-
-/* Les thèmes : un onglet par semaine. Sur petit écran, la rangée défile à l’horizontale. */
-.tascru__themes {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  width: min(100%, 68rem);
-  justify-self: center;
-  padding: 0.25rem var(--gutter);
+.galerie__sol {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 158px, rgb(11 21 51 / 0.07) 158px 160px), #e4ddcf;
 }
-.tascru__onglet {
-  flex: none;
-  display: grid;
-  gap: 0.15rem;
-  padding: 0.6rem 1rem;
-  border: 1px solid var(--encre);
-  background: transparent;
-  color: var(--encre);
-  font: inherit;
-  font-size: 0.9rem;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background 150ms,
-    color 150ms;
+.galerie__plafond {
+  background: #f6f2ea;
 }
-.tascru__semaine {
-  font-size: 0.66rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-.tascru__onglet:hover {
-  background: rgb(11 21 51 / 0.06);
-}
-.tascru__onglet[aria-selected='true'] {
-  background: var(--encre);
-  color: var(--ivoire);
-}
-.tascru__onglet:focus-visible,
-.ep__bouton:focus-visible {
-  outline: 3px solid var(--corail);
-  outline-offset: 3px;
-}
-@media (max-width: 48rem) {
-  .tascru__themes {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-}
-
-/* Les épisodes du thème, en arc : ceux du bord se tournent vers le centre. */
-.tascru__panneau {
-  perspective: 1400px;
-}
-.tascru__arc {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  gap: clamp(0.75rem, 0.4rem + 1vw, 1.5rem);
+.galerie__cadres {
   margin: 0;
-  padding: 1rem var(--gutter) 0.5rem;
+  padding: 0;
   list-style: none;
   transform-style: preserve-3d;
 }
-.ep {
-  flex: 0 1 15rem;
-  min-width: 0;
+.cadre {
+  position: absolute;
+  left: 0;
+  top: 0;
   display: grid;
-  gap: 0.6rem;
-  transform: translateZ(calc(var(--a) * 2.2rem)) rotateY(calc(var(--o) * -9deg));
-  animation: ep-entree 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc((var(--o) + 3) * 45ms);
+  gap: 0.5rem;
+  backface-visibility: hidden;
 }
-.ep__bouton {
+.cadre__bouton {
   position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 4 / 5;
   padding: 0;
-  border: 1px solid var(--encre);
+  border: 6px solid var(--nuit);
   background: var(--nuit);
   cursor: pointer;
-  overflow: hidden;
-  box-shadow: 0 0.8rem 1.6rem rgb(11 21 51 / 0.18);
+  box-shadow: 0 1.4rem 2.4rem rgb(11 21 51 / 0.28);
 }
-.ep__bouton img {
+.cadre__bouton img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 300ms ease;
 }
-.ep__jouer {
+.cadre__jouer {
   position: absolute;
-  right: 0.6rem;
-  bottom: 0.6rem;
+  right: 0.5rem;
+  bottom: 0.5rem;
   display: grid;
   place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 2.4rem;
+  height: 2.4rem;
   background: var(--nuit);
   color: var(--ivoire);
-  font-size: 1rem;
   transition: background 150ms;
 }
-.ep__bouton:hover img,
-.ep__bouton:focus-visible img {
-  transform: scale(1.04);
-}
-.ep__bouton:hover .ep__jouer,
-.ep__bouton:focus-visible .ep__jouer {
+.cadre__bouton:hover .cadre__jouer,
+.cadre__bouton:focus-visible .cadre__jouer {
   background: var(--corail);
 }
-.ep__legende {
-  display: grid;
-  gap: 0.15rem;
-  font-size: 0.9rem;
-  line-height: 1.3;
+.cadre__bouton:focus-visible,
+.galerie__onglet:focus-visible {
+  outline: 3px solid var(--corail);
+  outline-offset: 3px;
 }
-.ep__legende span {
-  font-size: 0.68rem;
+/* Le cartel, sous chaque cadre, comme dans un musée. */
+.cadre__cartel {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.6rem;
+  background: var(--ivoire);
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+.cadre__cartel span {
+  font-size: 0.6rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--encre-douce);
 }
-@keyframes ep-entree {
+
+.tascru__tete {
+  position: absolute;
+  top: calc(var(--nav-h) + 1rem);
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  pointer-events: none;
+}
+.tascru__tete h2 {
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem);
+  line-height: 1;
+}
+/* Le thème de la salle, au centre de l’écran, au fond du couloir. */
+.galerie__theme {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  translate: -50% -50%;
+  width: min(30rem, 52vw);
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 1.1rem 1.4rem;
+  background: rgb(242 238 229 / 0.88);
+  box-shadow: 0 0 2.5rem 1.5rem rgb(242 238 229 / 0.88);
+  text-align: center;
+  pointer-events: none;
+}
+.galerie__semaine {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--encre-douce);
+}
+.galerie__nom {
+  font-family: var(--font-titre);
+  font-size: clamp(1.6rem, 1rem + 2.6vw, 3.2rem);
+  line-height: 1.05;
+}
+.galerie__aide {
+  font-size: 0.8rem;
+  color: var(--encre-douce);
+}
+.galerie__theme.arrive > * {
+  animation: theme-arrive 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.galerie__theme.arrive > :nth-child(2) {
+  animation-delay: 60ms;
+}
+@keyframes theme-arrive {
   from {
     opacity: 0;
-    transform: translateY(1.5rem) translateZ(calc(var(--a) * 2.2rem)) rotateY(calc(var(--o) * -9deg));
+    transform: translateY(0.8rem);
   }
 }
-/* Petit écran : les épisodes défilent à l’horizontale, à plat, un et demi à l’écran. */
+
+.tascru__pied {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.25rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+.galerie__themes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  width: min(100%, 64rem);
+  padding: 0 var(--gutter);
+}
+.galerie__onglet {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--encre);
+  background: rgb(242 238 229 / 0.85);
+  color: var(--encre);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.galerie__onglet:hover {
+  background: rgb(11 21 51 / 0.08);
+}
+.galerie__onglet[aria-current='true'] {
+  background: var(--encre);
+  color: var(--ivoire);
+}
+.tascru__liens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
 @media (max-width: 48rem) {
-  .tascru__arc {
+  .galerie__themes {
+    flex-wrap: nowrap;
     justify-content: flex-start;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 1rem;
+    scrollbar-width: none;
   }
-  .ep {
-    flex: 0 0 62vw;
-    scroll-snap-align: center;
-    transform: none;
+  .galerie__onglet {
+    flex: none;
+  }
+  .tascru__liens .bouton {
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+  }
+  .galerie__theme {
+    width: 64vw;
+    padding: 0.6rem 0.8rem;
+    box-shadow: 0 0 1rem 0.4rem rgb(242 238 229 / 0.88);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ep {
+  .galerie__theme.arrive > * {
     animation: none;
   }
-  .ep__bouton img {
-    transition: none;
-  }
-}
-.tascru__pied {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  padding: 0 var(--gutter);
 }
 
 /* ================================================================ */
@@ -1381,6 +1416,39 @@ button:focus-visible {
   height: auto;
   overflow: visible;
   padding: calc(var(--nav-h) + 3rem) 0 4rem;
+}
+.statique .galerie,
+.statique .galerie__monde,
+.statique .tascru__tete,
+.statique .galerie__theme,
+.statique .tascru__pied {
+  position: relative;
+  inset: auto;
+  left: auto;
+  top: auto;
+  translate: none;
+  width: auto;
+  height: auto;
+  perspective: none;
+}
+.statique .galerie__mur,
+.statique .galerie__sol,
+.statique .galerie__plafond,
+.statique .galerie__theme,
+.statique .galerie__themes {
+  display: none;
+}
+.statique .galerie__cadres {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+  padding: 0 var(--gutter);
+}
+.statique .cadre {
+  position: relative;
+  width: auto !important;
+  transform: none !important;
 }
 .statique .methode__rail,
 .statique .projets__tete,

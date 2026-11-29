@@ -1,4 +1,4 @@
-/* Chorégraphie au défilement : chargeur, sections épinglées, anneau des projets. */
+/* Chorégraphie au défilement : chargeur, sections épinglées, anneau des projets, galerie T’as cru. */
 (function () {
   'use strict';
   var racine = document.documentElement;
@@ -358,6 +358,144 @@
         });
       },
     );
+  })();
+
+  /* ============================================================ */
+  /* T’as cru ? : la galerie. Le défilement fait avancer le       */
+  /* visiteur dans un couloir : chaque thème est une salle, son   */
+  /* nom au centre, ses épisodes accrochés aux murs, en           */
+  /* alternance à gauche et à droite. Un clic sur un cadre ouvre  */
+  /* le lecteur (LecteurEpisode.astro).                           */
+  /* ============================================================ */
+  (function () {
+    var el = $('#tascru');
+    var monde = $('#galerie');
+    var murs = $$('.galerie__mur', el);
+    var sols = $$('.galerie__sol, .galerie__plafond', el);
+    var cadres = $$('.cadre', el);
+    var onglets = $$('.galerie__onglet', el);
+    var semaine = $('#galerie-semaine');
+    var nom = $('#galerie-nom');
+    var themes = onglets.map(function (o) {
+      return { nom: o.textContent.trim(), semaine: 0, debut: 0 };
+    });
+    var g = { P: 900, W: 1300, F: 230, S: 420, G: 1100, tourne: 14, fin: 1, z: [] };
+    var actif = -1;
+
+    function placer() {
+      var petit = window.innerWidth < 768;
+      g.P = petit ? 620 : 1000;
+      g.F = petit ? 210 : 300;
+      g.W = petit ? Math.max(560, window.innerWidth * 1.6) : Math.min(1500, window.innerWidth * 1.05);
+      g.S = petit ? 380 : 520;
+      g.G = petit ? 900 : 1300;
+      g.tourne = petit ? 38 : 28;
+      $('.galerie', el).style.perspective = g.P + 'px';
+      // Chaque thème ouvre sur un espace vide, où son nom s’affiche ; puis ses épisodes alternent.
+      var z = -g.G * 0.5;
+      var t = -1;
+      g.z = cadres.map(function (c) {
+        var ti = +c.dataset.t;
+        if (ti !== t) {
+          t = ti;
+          themes[t].debut = -z;
+          z -= g.G;
+        } else z -= g.S;
+        return z;
+      });
+      g.fin = -g.z[g.z.length - 1] - g.P * 0.2;
+      // Les murs, le sol et le plafond ne bougent pas (un couloir sans fin) : seuls les cadres
+      // avancent, et les lattes du sol défilent.
+      var longueur = g.G * 8;
+      var milieu = -longueur / 2 + g.P * 0.9;
+      murs.forEach(function (m, i) {
+        m.style.width = longueur + 'px';
+        m.style.height = g.F * 4 + 'px';
+        m.style.margin = -g.F * 2 + 'px 0 0 ' + -longueur / 2 + 'px';
+        m.style.transform =
+          'translate3d(' +
+          (i === 0 ? -1 : 1) * (g.W / 2) +
+          'px, 0, ' +
+          milieu +
+          'px) rotateY(' +
+          (i === 0 ? 90 : -90) +
+          'deg)';
+      });
+      // Le sol et le plafond ferment le couloir en haut et en bas.
+      sols.forEach(function (plan, i) {
+        plan.style.width = g.W + 'px';
+        plan.style.height = longueur + 'px';
+        plan.style.margin = -longueur / 2 + 'px 0 0 ' + -g.W / 2 + 'px';
+        plan.style.transform =
+          'translate3d(0, ' +
+          (i === 0 ? 2 : -2) * g.F +
+          'px, ' +
+          milieu +
+          'px) rotateX(' +
+          (i === 0 ? 90 : -90) +
+          'deg)';
+      });
+      cadres.forEach(function (c, i) {
+        var gauche = +c.dataset.k % 2 === 0;
+        c.style.width = g.F + 'px';
+        c.style.transform =
+          'translate3d(' +
+          ((gauche ? -1 : 1) * (g.W / 2 - 4) - g.F / 2) +
+          'px, ' +
+          -g.F * 0.75 +
+          'px, ' +
+          g.z[i] +
+          'px) rotateY(' +
+          (gauche ? 1 : -1) * (90 - g.tourne) +
+          'deg)';
+      });
+    }
+
+    function choisir(t) {
+      if (t === actif) return;
+      actif = t;
+      var o = onglets[t];
+      semaine.textContent = o.dataset.semaine;
+      nom.textContent = themes[t].nom;
+      nom.parentNode.classList.remove('arrive');
+      void nom.parentNode.offsetWidth;
+      nom.parentNode.classList.add('arrive');
+      onglets.forEach(function (b, i) {
+        if (i === t) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      });
+    }
+
+    enregistrer(
+      el,
+      function (p) {
+        var c = lin(p, 0.02, 0.98) * g.fin;
+        monde.style.transform = 'translateZ(' + c.toFixed(1) + 'px)';
+        sols[0].style.backgroundPositionY = (c % 160).toFixed(1) + 'px';
+        cadres.forEach(function (cadre, i) {
+          var zv = g.z[i] + c;
+          // Un cadre dépassé (derrière le visiteur) disparaît ; les plus lointains s’estompent.
+          cadre.style.visibility = zv > g.P * 0.5 ? 'hidden' : 'visible';
+          cadre.style.opacity = lin(zv, -g.G * 2.4, -g.G * 1.3).toFixed(3);
+        });
+        var t = 0;
+        themes.forEach(function (th, i) {
+          if (c >= th.debut - g.G * 0.15) t = i;
+        });
+        choisir(t);
+      },
+      placer,
+    );
+
+    // Les boutons de thème amènent directement à la salle choisie.
+    onglets.forEach(function (o, t) {
+      o.addEventListener('click', function () {
+        var cible = (themes[t].debut + g.G * 0.05) / g.fin;
+        var p = 0.02 + clamp(cible, 0, 1) * 0.96;
+        var y = el.getBoundingClientRect().top + window.scrollY + p * (el.offsetHeight - window.innerHeight);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      });
+    });
   })();
 
   /* ============================================================ */
