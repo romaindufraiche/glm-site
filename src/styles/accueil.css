@@ -957,132 +957,201 @@ button:focus-visible {
 }
 
 /* ================================================================ */
-/* T’as cru ? : la roue des épisodes                                 */
+/* T’as cru ? : un thème par semaine, ses épisodes en arc            */
 /* ================================================================ */
 #tascru {
-  height: 560vh;
+  height: auto;
+}
+#tascru .etage {
+  position: relative;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: visible;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  padding: calc(var(--nav-h) + 2.5rem) 0 3.5rem;
 }
 .tascru__tete {
-  position: absolute;
-  top: calc(var(--nav-h) + 1.5rem);
-  left: var(--gutter);
-  right: var(--gutter);
   display: grid;
   justify-items: center;
   text-align: center;
   gap: 0.6rem;
-  z-index: 2;
+  padding: 0 var(--gutter);
 }
 .tascru__tete h2 {
-  font-size: clamp(3rem, 1.6rem + 6vw, 8rem);
+  font-size: clamp(2.8rem, 1.6rem + 4.5vw, 6rem);
   line-height: 0.95;
 }
 .tascru__tete p {
   color: var(--encre-douce);
   max-width: 34rem;
 }
-.roue {
-  position: absolute;
-  inset: 0;
-  perspective: 1500px;
-  perspective-origin: 50% 18%;
-  pointer-events: none;
+
+/* Les thèmes : un onglet par semaine. Sur petit écran, la rangée défile à l’horizontale. */
+.tascru__themes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  width: min(100%, 68rem);
+  justify-self: center;
+  padding: 0.25rem var(--gutter);
 }
-.roue__axe {
-  position: absolute;
-  left: 50%;
-  top: 57%;
-  width: 0;
-  height: 0;
+.tascru__onglet {
+  flex: none;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--encre);
+  background: transparent;
+  color: var(--encre);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+.tascru__semaine {
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.tascru__onglet:hover {
+  background: rgb(11 21 51 / 0.06);
+}
+.tascru__onglet[aria-selected='true'] {
+  background: var(--encre);
+  color: var(--ivoire);
+}
+.tascru__onglet:focus-visible,
+.ep__bouton:focus-visible {
+  outline: 3px solid var(--corail);
+  outline-offset: 3px;
+}
+@media (max-width: 48rem) {
+  .tascru__themes {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
+/* Les épisodes du thème, en arc : ceux du bord se tournent vers le centre. */
+.tascru__panneau {
+  perspective: 1400px;
+}
+.tascru__arc {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(0.75rem, 0.4rem + 1vw, 1.5rem);
   margin: 0;
-  padding: 0;
+  padding: 1rem var(--gutter) 0.5rem;
   list-style: none;
-  transform: rotateX(-14deg);
   transform-style: preserve-3d;
 }
-.carte-ep {
-  --l: min(8.5rem, 21vw);
-  position: absolute;
-  width: var(--l);
-  left: calc(var(--l) / -2);
-  top: calc(var(--l) * -0.625);
-  aspect-ratio: 4 / 5;
+.ep {
+  flex: 0 1 15rem;
+  min-width: 0;
+  display: grid;
+  gap: 0.6rem;
+  transform: translateZ(calc(var(--a) * 2.2rem)) rotateY(calc(var(--o) * -9deg));
+  animation: ep-entree 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc((var(--o) + 3) * 45ms);
 }
-.carte-ep__bouton {
+.ep__bouton {
+  position: relative;
   display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 4 / 5;
   padding: 0;
   border: 1px solid var(--encre);
   background: var(--nuit);
   cursor: pointer;
-  pointer-events: auto;
+  overflow: hidden;
+  box-shadow: 0 0.8rem 1.6rem rgb(11 21 51 / 0.18);
 }
-.carte-ep__bouton img {
+.ep__bouton img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 300ms ease;
 }
-.carte-ep__bouton:focus-visible {
-  outline: 3px solid var(--corail);
-  outline-offset: 3px;
-}
-.carte-ep__bouton.est-actif {
-  box-shadow: 0 1.2rem 2.5rem rgb(11 21 51 / 0.35);
-}
-/* La fiche de l’épisode qui passe devant : son rang, son thème, son titre. */
-.roue__fiche {
+.ep__jouer {
   position: absolute;
-  left: var(--gutter);
-  bottom: 6.5rem;
-  max-width: min(22rem, 40vw);
+  right: 0.6rem;
+  bottom: 0.6rem;
   display: grid;
-  gap: 0.4rem;
-  z-index: 2;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  background: var(--nuit);
+  color: var(--ivoire);
+  font-size: 1rem;
+  transition: background 150ms;
 }
-.roue__compte {
-  font-family: var(--font-titre);
-  font-size: clamp(2.2rem, 1.6rem + 2vw, 3.6rem);
-  line-height: 1;
+.ep__bouton:hover img,
+.ep__bouton:focus-visible img {
+  transform: scale(1.04);
 }
-.roue__theme {
-  font-size: 0.72rem;
+.ep__bouton:hover .ep__jouer,
+.ep__bouton:focus-visible .ep__jouer {
+  background: var(--corail);
+}
+.ep__legende {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+.ep__legende span {
+  font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--encre-douce);
 }
-.roue__titre {
-  font-family: var(--font-titre);
-  font-size: clamp(1.2rem, 1rem + 0.8vw, 1.7rem);
-  line-height: 1.15;
+@keyframes ep-entree {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) translateZ(calc(var(--a) * 2.2rem)) rotateY(calc(var(--o) * -9deg));
+  }
 }
+/* Petit écran : les épisodes défilent à l’horizontale, à plat, un et demi à l’écran. */
 @media (max-width: 48rem) {
-  .roue__axe {
-    top: 51%;
+  .tascru__arc {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 1rem;
   }
-  .roue__fiche {
-    left: var(--gutter);
-    right: var(--gutter);
-    bottom: 6rem;
-    max-width: none;
-    text-align: center;
-    justify-items: center;
+  .ep {
+    flex: 0 0 62vw;
+    scroll-snap-align: center;
+    transform: none;
   }
-  .roue__compte {
-    display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ep {
+    animation: none;
+  }
+  .ep__bouton img {
+    transition: none;
   }
 }
 .tascru__pied {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 2rem;
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.75rem;
-  z-index: 2;
+  padding: 0 var(--gutter);
 }
 
 /* ================================================================ */
@@ -1316,7 +1385,6 @@ button:focus-visible {
 .statique .methode__rail,
 .statique .projets__tete,
 .statique .equipe__tete,
-.statique .tascru__tete,
 .statique .vision__cap,
 .statique .principes,
 .statique .contact__corps,
@@ -1331,13 +1399,11 @@ button:focus-visible {
   flex-wrap: wrap;
   padding: 0;
 }
-.statique .maquette,
-.statique .roue {
+.statique .maquette {
   position: relative;
   perspective: none;
 }
-.statique .anneau,
-.statique .roue__axe {
+.statique .anneau {
   position: relative;
   left: auto;
   top: auto;
@@ -1349,8 +1415,7 @@ button:focus-visible {
   padding: 0 var(--gutter);
   transform: none !important;
 }
-.statique .projet,
-.statique .carte-ep {
+.statique .projet {
   position: relative;
   left: auto;
   top: auto;
@@ -1358,18 +1423,7 @@ button:focus-visible {
   min-height: 24rem;
   transform: none !important;
 }
-.statique .carte-ep {
-  min-height: 0;
-}
-.statique .roue__axe {
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-}
-.statique .carte-ep:nth-child(n + 9) {
-  display: none;
-}
-.statique .roue__fiche {
-  display: none;
-}
+
 .statique .associe {
   position: relative;
   clip-path: none;
@@ -1393,11 +1447,7 @@ button:focus-visible {
 .statique .contact__titre span {
   transform: none;
 }
-.statique .tascru__pied {
-  position: relative;
-  bottom: auto;
-  margin-top: 2rem;
-}
+
 .statique .etape {
   --q: 1;
   --r: 1;

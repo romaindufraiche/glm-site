@@ -57,15 +57,24 @@ const projets = await Promise.all(
   }),
 );
 
-// La roue des épisodes : chaque miniature ouvre le lecteur (vidéo, ou l’épisode en grand).
-const roue = await Promise.all(
+// T’as cru ? : un onglet par thème (une semaine = un thème), le plus récent d’abord.
+// Les épisodes d’un thème forment un arc ; --o est leur écart au centre de l’arc.
+const fiches = await Promise.all(
   episodes.map(async (episode) => ({
     ...episode,
     grande: (await getImage({ src: episode.image, width: 720, format: 'webp' })).src,
-    theme: `${media.themes[episode.semaine] ?? media.nom} · semaine ${episode.semaine}, épisode ${episode.numero}`,
   })),
 );
-const premier = roue[0];
+const themes = [...new Set(fiches.map((e) => e.semaine))]
+  .sort((a, b) => b - a)
+  .map((semaine) => {
+    const liste = fiches.filter((e) => e.semaine === semaine).sort((a, b) => a.numero - b.numero);
+    return {
+      semaine,
+      nom: media.themes[semaine] ?? `Semaine ${semaine}`,
+      episodes: liste.map((e, i) => ({ ...e, o: i - (liste.length - 1) / 2 })),
+    };
+  });
 const lienWhatsApp = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(contact.whatsappMessage)}`;
 
 const motsCap = vision.cap.split(' ');
@@ -416,7 +425,7 @@ const lettresContact = [...accueil.contact.titre];
         </div>
       </div>
 
-      <!-- T’as cru ? -->
+      <!-- T’as cru ? : un thème par semaine, ses épisodes en arc -->
       <section id="tascru" class="piste sur-ivoire" data-fond="ivoire" aria-labelledby="titre-tascru">
         <div class="etage">
           <div class="tascru__tete">
@@ -433,38 +442,64 @@ const lettresContact = [...accueil.contact.titre];
             </h2>
             <p>{media.texte}</p>
           </div>
-          <div class="roue">
-            <ul class="roue__axe" id="roue" role="list" aria-label={`Les ${roue.length} épisodes`}>
-              {roue.map((episode) => (
-                <li class="carte-ep">
-                  <button
-                    class="carte-ep__bouton"
-                    type="button"
-                    data-lecteur
-                    data-titre={episode.titre}
-                    data-replique={episode.replique}
-                    data-theme={episode.theme}
-                    data-image={episode.grande}
-                    data-video={episode.video}
-                    aria-label={`${episode.video ? 'Regarder' : 'Voir'} : ${episode.alt}`}
-                  >
-                    <Image src={episode.image} alt="" widths={[360]} sizes="12rem" loading="lazy" />
-                  </button>
-                </li>
-              ))}
-            </ul>
+          <div class="tascru__themes" role="tablist" aria-label="Choisir un thème" data-onglets>
+            {themes.map((theme, i) => (
+              <button
+                class="tascru__onglet"
+                type="button"
+                role="tab"
+                id={`onglet-${theme.semaine}`}
+                aria-controls={`theme-${theme.semaine}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+              >
+                <span class="tascru__semaine">Semaine {theme.semaine}</span>
+                {theme.nom}
+              </button>
+            ))}
           </div>
-          <div class="roue__fiche" id="roue-fiche" aria-live="polite">
-            <p class="roue__compte">
-              <span id="roue-rang">01</span> / {String(roue.length).padStart(2, '0')}
-            </p>
-            <p class="roue__theme" id="roue-theme">
-              {premier?.theme}
-            </p>
-            <p class="roue__titre" id="roue-titre">
-              {premier?.titre}
-            </p>
-          </div>
+          {themes.map((theme, i) => (
+            <div
+              class="tascru__panneau"
+              role="tabpanel"
+              id={`theme-${theme.semaine}`}
+              aria-labelledby={`onglet-${theme.semaine}`}
+              hidden={i !== 0}
+            >
+              <ul class="tascru__arc" role="list">
+                {theme.episodes.map((episode) => (
+                  <li class="ep" style={`--o: ${episode.o}; --a: ${Math.abs(episode.o)}`}>
+                    <button
+                      class="ep__bouton"
+                      type="button"
+                      data-lecteur
+                      data-titre={episode.titre}
+                      data-replique={episode.replique}
+                      data-theme={`${theme.nom} · semaine ${theme.semaine}, épisode ${episode.numero}`}
+                      data-image={episode.grande}
+                      data-video={episode.video}
+                      aria-label={`${episode.video ? 'Regarder' : 'Voir'} l’épisode ${episode.numero} : ${episode.alt}`}
+                    >
+                      <Image
+                        src={episode.image}
+                        alt=""
+                        widths={[360, 540]}
+                        sizes="(max-width: 48rem) 62vw, 15rem"
+                        loading="lazy"
+                      />
+                      <span class="ep__jouer" aria-hidden="true">
+                        {episode.video ? '▶' : '+'}
+                      </span>
+                    </button>
+                    <p class="ep__legende">
+                      <span>Épisode {episode.numero}</span>
+                      {episode.titre}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
           <div class="tascru__pied">
             <a class="bouton bouton--aplat" href={lien('/tascru/')}>
               Tous les épisodes
@@ -584,6 +619,7 @@ const lettresContact = [...accueil.contact.titre];
     <LecteurEpisode />
 
     <script>
+      import '../scripts/onglets';
       import '../scripts/accueil/scene.js';
       import '../scripts/accueil/visite.js';
     </script>
