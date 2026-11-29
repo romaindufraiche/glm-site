@@ -15,3 +15,6 @@ glm-contact-config.php
 # Système
 .DS_Store
 *.log
+
+# Vidéos préparées pour l’hébergement des vidéos (jamais dans Git)
+videos-a-envoyer/

@@ -1,57 +1,71 @@
 # Vidéos de « T’as cru ? »
 
-La page **/tascru/** du site rassemble tous les épisodes, rangés par semaine. Chaque épisode est
-décrit dans `src/data/site.ts` (`media.episodes`) : sa miniature, sa phrase d’accroche et, quand
-elle est en ligne, sa vidéo. Sans vidéo, la miniature renvoie vers la page LinkedIn de GLM.
+Les épisodes apparaissent à deux endroits :
 
-## Où sont hébergées les vidéos
+- sur l’accueil, dans la **roue des épisodes** : les miniatures tournent au défilement, celle qui passe
+  devant sort de la roue et la fiche à gauche donne son titre ;
+- sur la page **/tascru/**, rangés par semaine et par thème.
 
-Sur l’hébergement OVH du site, dans `www/videos/tascru/`, et **pas dans Git** : des dizaines de
-fichiers vidéo alourdiraient le dépôt à chaque clone, et GitHub refuse les fichiers de plus de 100 Mo.
+Un clic sur une miniature ouvre le **lecteur** (`src/components/LecteurEpisode.astro`) :
 
-Ce choix garde les avantages du site actuel :
+- si la vidéo est en ligne, elle se lance ;
+- sinon, l’épisode s’affiche en grand, avec un lien vers la page LinkedIn de GLM.
 
-- aucun service tiers, donc ni cookie, ni bandeau de consentement, ni publicité ou vidéo
-  suggérée après l’épisode ;
-- la politique de sécurité du site reste stricte (tout vient de www.glmprime.com) ;
-- rien de plus à payer : l’espace disque de l’hébergement suffit largement (un épisode d’une
-  minute bien compressé pèse 5 à 15 Mo).
+## Où sont décrits les épisodes
 
-Le déploiement du site ne touche jamais au dossier `videos/` : il est exclu de la copie.
+Dans `src/data/site.ts`, `media.episodes` (du plus récent au plus ancien) :
 
-Si un jour l’audience devient forte (des milliers de lectures par jour), passer à un service de
-diffusion vidéo (Bunny Stream, par exemple, quelques euros par mois) : seule l’adresse du dossier
-change dans `site.ts`, et la politique de sécurité doit autoriser ce domaine.
+```ts
+{ semaine: 7, numero: 5, titre: 'Sans les noms, c’est anonyme ?', replique: 'J’ai supprimé la colonne des noms !', video: true },
+```
 
-## Ajouter la vidéo d’un épisode
+- **Miniature** : `src/assets/tascru/semaine<N>-ep<M>.png` (1080 × 1350). Le build échoue si elle manque.
+- **Vidéo** : `semaine<N>-ep<M>.mp4`, sur l’hébergement des vidéos. `video: true` indique qu’elle y
+  est déposée.
+- **Thème de la semaine** : `media.themes`, tel qu’il figure en haut des miniatures.
 
-1. **Compresser la vidéo** au format web (H.264, lecture qui démarre tout de suite) :
+## Où héberger les vidéos
+
+Pas sur l’hébergement OVH, trop petit, ni dans Git. Deux possibilités :
+
+1. **Un bucket Google Cloud Storage (recommandé)**, région `europe-west9` (Paris).
+   - Coût : environ 0,02 € par mois pour stocker 1 Go, et environ 0,12 € par Go regardé.
+   - Rien ne tourne chez vous.
+   - Le bucket doit être lisible publiquement : rôle « Lecteur des objets Storage » pour `allUsers`.
+   - Adresse du dossier : `https://storage.googleapis.com/<nom-du-bucket>/`.
+2. **Un NAS**, exposé en `https://videos.glmprime.com/` (dossier partagé en lecture seule, proxy
+   inversé et certificat Let’s Encrypt, seul le port 443 ouvert).
+   - Gratuit, mais il dépend de la box et du courant.
+   - Il exige de la rigueur : mises à jour, interface d’administration jamais exposée.
+
+Le lecteur reste celui du site dans les deux cas : ni cookie, ni cadre tiers, ni bandeau de consentement.
+
+## Mettre les vidéos en ligne
+
+1. Télécharger les MP4 depuis le Drive dans un dossier, par exemple `~/TasCru`.
+2. Les renommer (et les compresser si ffmpeg est installé) :
 
    ```sh
-   ffmpeg -i episode.mov -c:v libx264 -crf 23 -preset slow -vf "scale=-2:1350" \
-     -c:a aac -b:a 128k -movflags +faststart semaine4-ep3.mp4
+   node scripts/preparer-videos.mjs ~/TasCru
    ```
 
-   Nommer le fichier comme sa miniature, avec `.mp4` (ex. `semaine4-ep3.mp4`).
+   Les fichiers prêts arrivent dans `videos-a-envoyer/` (ignoré par Git) :
+   `semaine7-ep5.mp4`, `semaine7-ep4.mp4`…
 
-2. **La déposer sur l’hébergement**, avec FileZilla ou un autre client SFTP, avec les identifiants
-   FTP/SSH de l’hébergement (ceux des secrets `SFTP_*`, à ne jamais écrire ailleurs). Dossier :
-   `www/videos/tascru/` (le créer la première fois).
-
-3. **Déclarer la vidéo** dans `src/data/site.ts`, sur l’épisode concerné :
+3. Les envoyer dans le bucket (glisser-déposer dans la console Google Cloud) ou sur le NAS.
+4. Dans `src/data/site.ts`, renseigner l’adresse du dossier :
 
    ```ts
-   {
-     miniature: 'semaine4-ep3.png',
-     question: '…',
-     video: 'semaine4-ep3.mp4',
-   },
+   videos: 'https://storage.googleapis.com/glm-tascru/',
    ```
 
-   Pour un nouvel épisode, ajouter aussi sa miniature (1080 × 1350) dans `src/assets/tascru/`,
-   nommée `semaine<N>-ep<M>.png` : la page range les épisodes d’après ce nom.
+5. Dans `public/.htaccess`, autoriser cette adresse pour les vidéos. Ajouter à la politique de
+   sécurité : `media-src 'self' https://storage.googleapis.com;` (ou `https://videos.glmprime.com`).
+6. Ouvrir une PR. Une fois fusionnée, chaque miniature marquée `video: true` lance sa vidéo.
 
-4. Ouvrir une PR ; une fois fusionnée, le site se met à jour et l’épisode a son lecteur vidéo.
+## Ajouter un nouvel épisode
 
-Les vidéos sont servies par www.glmprime.com : elles se lisent aussi depuis la copie du site sur
-GitHub Pages, une fois le site principal en ligne chez OVH.
+1. Déposer sa miniature dans `src/assets/tascru/semaine<N>-ep<M>.png`.
+2. Ajouter sa ligne **en tête** de `media.episodes`, et le thème de la semaine dans `media.themes`
+   s’il est nouveau.
+3. Quand la vidéo est envoyée sur l’hébergement, ajouter `video: true`.
