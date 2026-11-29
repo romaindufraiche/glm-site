@@ -38,6 +38,14 @@ const semaines = [...new Set(fiches.map((e) => e.semaine))]
         <p class="bibliotheque__compte">
           {episodes.length} épisodes · {semaines.length} semaines
         </p>
+        <nav class="bibliotheque__themes" aria-label="Aller à un thème">
+          {semaines.map(({ semaine, theme }) => (
+            <a href={`#semaine-${semaine}`}>
+              <span>Semaine {semaine}</span>
+              {theme ?? media.nom}
+            </a>
+          ))}
+        </nav>
       </header>
 
       {semaines.map(({ semaine, theme, episodes }) => (
@@ -113,6 +121,39 @@ const semaines = [...new Set(fiches.map((e) => e.semaine))]
 
   .bibliotheque__texte {
     font-size: var(--fs-lead);
+  }
+
+  .bibliotheque__themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .bibliotheque__themes a {
+    display: grid;
+    gap: 0.1rem;
+    padding: var(--space-2) var(--space-3);
+    border: var(--border) solid var(--encre);
+    color: var(--encre);
+    font-size: var(--fs-petit);
+    text-decoration: none;
+  }
+
+  .bibliotheque__themes a:hover {
+    background: var(--encre);
+    color: var(--ivoire);
+  }
+
+  .bibliotheque__themes span {
+    font-size: 0.66rem;
+    letter-spacing: var(--ls-surtitre);
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .semaine {
+    scroll-margin-top: calc(var(--nav-h) + var(--space-4));
   }
 
   .bibliotheque__compte {
