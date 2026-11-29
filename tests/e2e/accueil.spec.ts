@@ -71,11 +71,11 @@ test.describe('Page d’accueil', () => {
     await expect(page.locator('#compte')).toHaveText(String(total).padStart(2, '0'));
   });
 
-  test('« T’as cru ? » : un onglet par thème, et chaque miniature ouvre le lecteur', async ({ page }) => {
+  test('« T’as cru ? » : une galerie par thème, et chaque cadre ouvre le lecteur', async ({ page }) => {
     await page.goto('/');
     const section = page.locator('#tascru');
     await expect(section.getByRole('heading', { level: 2 })).toContainText('T’as cru');
-    await expect(section).toContainText('Une vidéo par jour');
+    await expect(section.locator('.cadre')).toHaveCount(media.episodes.length);
     await expect(section.getByRole('link', { name: 'Tous les épisodes' })).toHaveAttribute(
       'href',
       '/tascru/',
@@ -85,29 +85,27 @@ test.describe('Page d’accueil', () => {
       'https://www.linkedin.com/company/glmprime/',
     );
 
-    // Un onglet par semaine ; le thème le plus récent est affiché d’abord.
-    const onglets = section.getByRole('tab');
+    // Un bouton par thème ; le thème affiché au centre suit l’avancée dans la galerie.
     const semaines = [...new Set(media.episodes.map((e) => e.semaine))].sort((a, b) => b - a);
-    await expect(onglets).toHaveCount(semaines.length);
-    await expect(onglets.first()).toHaveAttribute('aria-selected', 'true');
-    const parSemaine = (n: number | undefined) => media.episodes.filter((e) => e.semaine === n).length;
-    await expect(section.getByRole('tabpanel').locator('.ep')).toHaveCount(parSemaine(semaines[0]));
+    const themes = section.getByRole('navigation', { name: 'Aller à un thème' }).getByRole('button');
+    await expect(themes).toHaveCount(semaines.length);
+    await expect(page.locator('html')).not.toHaveClass(/chargement/, { timeout: 10_000 });
+    const nom = page.locator('#galerie-nom');
+    await expect(nom).toHaveText(media.themes[semaines[0] ?? 0] ?? '');
+    await aller(page, '#tascru', 0.98);
+    await expect(nom).toHaveText(media.themes[semaines.at(-1) ?? 0] ?? '');
 
-    // Choisir un autre thème affiche ses épisodes.
-    await onglets.nth(1).click();
-    await expect(onglets.nth(1)).toHaveAttribute('aria-selected', 'true');
-    const panneau = section.getByRole('tabpanel');
-    await expect(panneau).toHaveCount(1);
-    await expect(panneau.locator('.ep')).toHaveCount(parSemaine(semaines[1]));
+    // Le bouton d’un thème amène à sa salle.
+    await themes.nth(2).click();
+    await expect(nom).toHaveText(media.themes[semaines[2] ?? 0] ?? '');
+    await expect(themes.nth(2)).toHaveAttribute('aria-current', 'true');
 
     // Le lecteur s’ouvre sur l’épisode, et se ferme avec Échap.
-    const premier = media.episodes
-      .filter((e) => e.semaine === semaines[1])
-      .sort((a, b) => a.numero - b.numero)[0];
-    await panneau.locator('.ep__bouton').first().click();
+    const cadre = section.locator('.cadre__bouton').first();
+    await cadre.dispatchEvent('click');
     const lecteur = page.locator('#lecteur');
     await expect(lecteur).toBeVisible();
-    await expect(lecteur.getByRole('heading')).toHaveText(premier?.titre ?? '');
+    await expect(lecteur.getByRole('heading')).toHaveText((await cadre.getAttribute('data-titre')) ?? '');
     await page.keyboard.press('Escape');
     await expect(lecteur).toBeHidden();
   });
