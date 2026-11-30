@@ -502,7 +502,7 @@ export const media: {
    * Tant qu’elle n’est pas renseignée, une miniature ouvre l’épisode en grand avec un lien vers
    * LinkedIn ; dès qu’elle l’est, elle lance la vidéo. Voir docs/videos.md.
    */
-  videos: undefined,
+  videos: 'https://pub-1695d81aec2b4ce480b6a4a895c48c12.r2.dev/',
   /** Le thème de chaque semaine, tel qu’il figure en haut des miniatures. */
   themes: {
     2: 'Ouvrir le capot de l’IA',
