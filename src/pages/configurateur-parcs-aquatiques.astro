@@ -1,0 +1,457 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Surtitre from '../components/Surtitre.astro';
+import Bouton from '../components/Bouton.astro';
+import { configurateur as produit, contact } from '../data/site';
+import { hebergement, lien } from '../lib/hebergement';
+import { imageDe } from '../lib/images';
+
+// « Demander une démo » ouvre le formulaire de contact, sujet déjà choisi ; sans formulaire
+// (copie GitHub Pages), un e-mail prérempli.
+const demande = hebergement.formulaire
+  ? lien(`/contact/?sujet=${encodeURIComponent(produit.demo.sujet)}`)
+  : `mailto:${contact.email}?subject=${encodeURIComponent(produit.demo.sujet)}`;
+const deux = (n: number) => String(n).padStart(2, '0');
+
+// Chaque animation : une vidéo courte en boucle (webm et mp4) et son affiche.
+const animation = async (nom: string) => ({
+  webm: lien(`/videos/configurateur-${nom}.webm`),
+  mp4: lien(`/videos/configurateur-${nom}.mp4`),
+  affiche: (await getImage({ src: imageDe('configurateur', `${nom}.webp`), width: 1280, format: 'webp' }))
+    .src,
+});
+const tete = await animation(produit.animation.video);
+const sequences = await Promise.all(
+  produit.enAction.animations.map(async (a) => ({ ...a, ...(await animation(a.video)) })),
+);
+---
+
+<BaseLayout titre="Configurateur 3D de parcs aquatiques, en marque blanche" description={produit.texte}>
+  <section class="produit-tete surface-nuit" aria-labelledby="titre-produit">
+    <div class="container produit-tete__inner">
+      <div class="produit-tete__texte">
+        <Surtitre>{produit.surtitre}</Surtitre>
+        <h1 class="produit-tete__titre" id="titre-produit">
+          {produit.titre}
+        </h1>
+        <p class="produit-tete__accroche">{produit.texte}</p>
+        <div class="produit-tete__actions">
+          <Bouton href={demande} fleche>
+            {produit.demo.bouton}
+          </Bouton>
+          <Bouton href="#en-action" variante="secondaire">
+            {produit.enAction.titre}
+          </Bouton>
+        </div>
+      </div>
+      <video
+        class="produit-video produit-tete__video"
+        muted
+        loop
+        playsinline
+        preload="none"
+        poster={tete.affiche}
+        aria-label={produit.animation.alt}
+        data-animation
+      >
+        <source src={tete.webm} type="video/webm" />
+        <source src={tete.mp4} type="video/mp4" />
+      </video>
+    </div>
+  </section>
+
+  <section class="produit-bloc surface-ivoire" id="en-action" aria-labelledby="titre-action">
+    <div class="container produit-bloc__inner">
+      <h2 class="produit-bloc__titre" id="titre-action">
+        {produit.enAction.titre}
+      </h2>
+      <ol class="produit-sequences" role="list">
+        {sequences.map((s, i) => (
+          <li class="produit-sequence">
+            <div class="produit-sequence__texte">
+              <span class="produit-sequence__numero" aria-hidden="true">
+                {deux(i + 1)}
+              </span>
+              <h3>{s.titre}</h3>
+              <p>{s.texte}</p>
+            </div>
+            <video
+              class="produit-video"
+              muted
+              loop
+              playsinline
+              preload="none"
+              poster={s.affiche}
+              aria-label={s.alt}
+              data-animation
+            >
+              <source src={s.webm} type="video/webm" />
+              <source src={s.mp4} type="video/mp4" />
+            </video>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="produit-bloc surface-ivoire produit-bloc--trait" aria-labelledby="titre-marque">
+    <div class="container produit-bloc__inner">
+      <h2 class="produit-bloc__titre" id="titre-marque">
+        {produit.integration.titre}
+      </h2>
+      <ul class="produit-cartes produit-cartes--deux" role="list">
+        {produit.integration.options.map((o) => (
+          <li class="produit-carte">
+            <h3>{o.titre}</h3>
+            <p>{o.texte}</p>
+          </li>
+        ))}
+      </ul>
+      <ul class="produit-marque" role="list">
+        {produit.integration.marque.map((m) => (
+          <li>{m}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="produit-bloc surface-ivoire produit-bloc--trait" aria-labelledby="titre-avantages">
+    <div class="container produit-bloc__inner">
+      <h2 class="produit-bloc__titre" id="titre-avantages">
+        {produit.avantages.titre}
+      </h2>
+      <div class="produit-avantages">
+        {[produit.avantages.pourVous, produit.avantages.pourVosClients].map((groupe) => (
+          <div>
+            <h3>{groupe.titre}</h3>
+            <ul role="list">
+              {groupe.points.map((p) => (
+                <li>{p}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="produit-bloc surface-ivoire produit-bloc--trait" aria-labelledby="titre-pour">
+    <div class="container produit-bloc__inner">
+      <h2 class="produit-bloc__titre" id="titre-pour">
+        Pour qui ?
+      </h2>
+      <ul class="produit-cartes" role="list">
+        {produit.pour.map((p) => (
+          <li class="produit-carte">
+            <h3>{p.titre}</h3>
+            <p>{p.texte}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="produit-bloc surface-ivoire produit-bloc--trait" aria-labelledby="titre-etapes">
+    <div class="container produit-bloc__inner">
+      <h2 class="produit-bloc__titre" id="titre-etapes">
+        Comment ça marche
+      </h2>
+      <ol class="produit-etapes" role="list">
+        {produit.etapes.map((e, i) => (
+          <li class="produit-etape">
+            <span class="produit-etape__numero" aria-hidden="true">
+              {deux(i + 1)}
+            </span>
+            <h3>{e.titre}</h3>
+            <p>{e.texte}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="produit-bloc surface-ivoire produit-bloc--trait" aria-labelledby="titre-galerie">
+    <div class="container produit-bloc__inner">
+      <h2 class="produit-bloc__titre" id="titre-galerie">
+        En images
+      </h2>
+      <ul class="produit-galerie" role="list">
+        {produit.galerie.map((g) => (
+          <li>
+            <figure>
+              <Image
+                src={imageDe('configurateur', g.fichier)}
+                alt={g.alt}
+                widths={[480, 720, 1080]}
+                sizes="(max-width: 48rem) 92vw, 44vw"
+                loading="lazy"
+              />
+              <figcaption>{g.legende}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="produit-demo surface-nuit" aria-labelledby="titre-demo">
+    <div class="container produit-demo__inner">
+      <h2 id="titre-demo">{produit.demo.titre}</h2>
+      <p>{produit.demo.texte}</p>
+      <Bouton href={demande} fleche>
+        {produit.demo.bouton}
+      </Bouton>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Les animations ne se lancent qu’une fois visibles (rien n’est téléchargé avant), et jamais si le
+  // visiteur a demandé moins de mouvement : elles restent alors à l’arrêt, avec leurs commandes.
+  const videos = document.querySelectorAll<HTMLVideoElement>('video[data-animation]');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    videos.forEach((v) => (v.controls = true));
+  } else {
+    const observateur = new IntersectionObserver(
+      (entrees) => {
+        for (const e of entrees) {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) v.play().catch(() => {});
+          else v.pause();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    videos.forEach((v) => observateur.observe(v));
+  }
+</script>
+
+<style>
+  .produit-tete {
+    padding-block: calc(var(--section-y) * 0.8);
+  }
+
+  .produit-tete__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+
+  .produit-tete__texte {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .produit-tete__titre {
+    font-size: var(--fs-h2);
+  }
+
+  .produit-tete__accroche {
+    font-size: var(--fs-lead);
+    color: var(--texte-doux);
+  }
+
+  .produit-tete__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .produit-video,
+  .produit-galerie :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border: var(--border) solid var(--trait);
+    background: var(--nuit);
+  }
+
+  .produit-tete__video {
+    box-shadow: 0 2rem 4rem rgb(0 0 0 / 0.35);
+  }
+
+  .produit-bloc {
+    padding-block: var(--section-y);
+  }
+
+  .produit-bloc--trait {
+    padding-top: 0;
+  }
+
+  .produit-bloc__inner {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .produit-bloc__titre {
+    font-size: var(--fs-h3);
+    padding-top: var(--space-6);
+    border-top: var(--border) solid var(--pierre);
+  }
+
+  .produit-sequences,
+  .produit-cartes,
+  .produit-etapes,
+  .produit-galerie,
+  .produit-marque,
+  .produit-avantages ul {
+    display: grid;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Les séquences alternent : texte à gauche puis à droite. */
+  .produit-sequences {
+    gap: var(--space-8);
+  }
+
+  .produit-sequence {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  .produit-sequence:nth-child(even) .produit-sequence__texte {
+    order: 2;
+  }
+
+  .produit-sequence__texte {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .produit-sequence__texte h3 {
+    font-size: var(--fs-h3);
+  }
+
+  .produit-sequence__texte p,
+  :is(.produit-carte, .produit-etape) p {
+    color: var(--texte-doux);
+  }
+
+  .produit-sequence__numero,
+  .produit-etape__numero {
+    justify-self: start;
+    padding-bottom: var(--space-1);
+    border-bottom: 3px solid var(--corail);
+    font-family: var(--font-titre);
+    font-size: var(--fs-numero);
+    line-height: 1;
+  }
+
+  .produit-cartes {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+
+  .produit-carte {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border: var(--border) solid var(--pierre);
+  }
+
+  .produit-marque {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .produit-marque li {
+    padding: var(--space-2) var(--space-4);
+    background: var(--nuit);
+    color: var(--ivoire);
+    font-size: var(--fs-petit);
+  }
+
+  .produit-avantages {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-7);
+  }
+
+  .produit-avantages > div {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+  }
+
+  .produit-avantages ul {
+    gap: var(--space-3);
+  }
+
+  .produit-avantages li {
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--jade);
+  }
+
+  .produit-etapes {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+
+  .produit-etape {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+  }
+
+  :is(.produit-carte, .produit-etape, .produit-avantages) h3 {
+    font-family: var(--font-texte);
+    font-size: var(--fs-texte);
+    font-weight: var(--fw-semibold);
+  }
+
+  .produit-galerie {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+
+  .produit-galerie figure {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .produit-galerie figcaption {
+    font-size: var(--fs-petit);
+    color: var(--texte-doux);
+  }
+
+  .produit-demo {
+    padding-block: var(--section-y);
+  }
+
+  .produit-demo__inner {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+    max-width: 46rem;
+  }
+
+  .produit-demo h2 {
+    font-size: var(--fs-h2);
+  }
+
+  .produit-demo p {
+    font-size: var(--fs-lead);
+    color: var(--texte-doux);
+  }
+
+  @media (max-width: 64rem) {
+    .produit-tete__inner,
+    .produit-sequence {
+      grid-template-columns: 1fr;
+    }
+
+    .produit-sequence:nth-child(even) .produit-sequence__texte {
+      order: 0;
+    }
+  }
+</style>
