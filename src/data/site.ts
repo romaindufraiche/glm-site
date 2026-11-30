@@ -837,6 +837,13 @@ export const configurateur = {
           'Un tracé à main levée sur l’eau devient un parcours de modules alignés et réellement connectés, selon les règles du générateur.',
         alt: 'Animation : un trait dessiné à main levée sur le lac se transforme en parcours de modules gonflables.',
       },
+      {
+        video: 'visite',
+        titre: 'La visite animée',
+        texte:
+          'Des baigneurs parcourent le parc et une caméra cinématique le met en scène : de quoi convaincre une direction ou des élus avant l’achat.',
+        alt: 'Animation : des baigneurs animés parcourent les modules du parc sur le lac.',
+      },
     ],
   },
   avantages: {
@@ -899,6 +906,11 @@ export const configurateur = {
     },
   ],
   galerie: [
+    {
+      fichier: 'piscine.webp',
+      alt: 'Un parc gonflable dans un bassin de 25 mètres, avec plage dallée et local technique.',
+      legende: 'En piscine : bassins de 25 ou 50 m, modèles prêts à l’emploi.',
+    },
     {
       fichier: 'demarrage.webp',
       alt: 'Écran de départ du configurateur : bac à sable, piscine ou vrai terrain.',
