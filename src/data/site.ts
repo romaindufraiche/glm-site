@@ -53,6 +53,11 @@ export interface Projet {
   video?: string;
   animation?: AnimationProjet;
   lien?: { url: string; libelle: string };
+  /**
+   * Produit que GLM vend : sa carte mène à sa page dédiée (chemin interne, ex. « /parkcraft/ »),
+   * avec un bouton pour demander une démo.
+   */
+  page?: { chemin: string; libelle: string };
   /** Projet d’exemple : la carte affiche la mention « Exemple ». À retirer une fois le vrai projet saisi. */
   exemple?: boolean;
 }
@@ -158,7 +163,7 @@ export const contact = {
   whatsappMessage: 'Bonjour GLM, je souhaite échanger sur un projet.',
   /** Script PHP de traitement du formulaire, déposé avec le site sur OVH (voir public/contact.php). */
   endpoint: '/contact.php',
-  sujets: ['Web & communication', 'Automatisation & IA', 'Robotique', 'Autre'],
+  sujets: ['Web & communication', 'Automatisation & IA', 'Robotique', 'Démo Parkcraft', 'Autre'],
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -217,6 +222,24 @@ export const expertises: Expertise[] = [
 // Projets décrits par les associés, captures du dossier Drive « Site / Projets ».
 // L’ordre alterne les domaines (robotique, web, IA…) : c’est l’ordre de l’anneau.
 export const projets: Projet[] = [
+  {
+    nom: 'Parkcraft, le configurateur 3D de parcs aquatiques',
+    client: 'Produit GLM',
+    calibre: 'web',
+    description:
+      'Notre logiciel pour concevoir un parc aquatique gonflable en 3D : on choisit un lac, une piscine ou son vrai plan d’eau, un parc conforme est proposé aussitôt, avec son devis. On l’ajuste à la souris, on le visite avec ses baigneurs, puis on demande le devis.',
+    points: [
+      'Scène 3D dans le navigateur',
+      'Générateur de parcs',
+      'Règles de sécurité',
+      'Devis en temps réel',
+    ],
+    image: {
+      fichier: 'parkcraft.webp',
+      alt: 'Parkcraft : un parc aquatique gonflable généré sur un lac, avec son prix, sa capacité et ses dimensions.',
+    },
+    page: { chemin: '/parkcraft/', libelle: 'Découvrir le produit' },
+  },
   {
     nom: 'L’échiquier autonome',
     client: 'Projet R&D',
@@ -742,4 +765,107 @@ export const media: {
       video: true,
     },
   ],
+};
+
+/* ------------------------------------------------------------------ */
+/* Produit : Parkcraft                                                */
+/* ------------------------------------------------------------------ */
+
+/** Page produit de Parkcraft (/parkcraft/). Captures dans src/assets/parkcraft/ (1440 × 900). */
+export const parkcraft = {
+  nom: 'Parkcraft',
+  surtitre: 'Produit GLM · Configurateur 3D',
+  titre: 'Concevez un parc aquatique gonflable en 3D, devis compris.',
+  texte:
+    'Parkcraft propose en quelques secondes un parc conforme aux règles de sécurité, sur un lac, dans une piscine ou sur votre vrai plan d’eau. Vos clients l’ajustent, le visitent en 3D et vous envoient leur demande de devis.',
+  capture: {
+    fichier: 'lac.webp',
+    alt: 'Un parc aquatique gonflable généré sur un lac, avec son prix, sa capacité et ses dimensions.',
+  },
+  pour: [
+    {
+      titre: 'Fabricants',
+      texte:
+        'Un configurateur à votre catalogue, qui transforme les visiteurs en demandes de devis qualifiées.',
+    },
+    {
+      titre: 'Loueurs et exploitants',
+      texte: 'Des propositions d’agencement chiffrées, et le suivi de vos modules saison après saison.',
+    },
+    {
+      titre: 'Bases de loisirs et piscines',
+      texte:
+        'Voir le parc sur votre plan d’eau avant de l’acheter, et le présenter à vos élus ou à votre direction.',
+    },
+  ],
+  etapes: [
+    {
+      titre: 'Choisir le terrain',
+      texte: 'Un lac imaginaire, un bassin de 25 ou 50 m, ou votre vrai plan d’eau retrouvé sur la carte.',
+    },
+    {
+      titre: 'Recevoir un parc',
+      texte: 'Un parc cohérent est généré aussitôt, selon le public, la capacité, l’intensité et le budget.',
+    },
+    {
+      titre: 'L’ajuster',
+      texte:
+        'Glisser-déposer, aimantation des modules, tracé à main levée : les règles et le devis suivent en direct.',
+    },
+    {
+      titre: 'Demander le devis',
+      texte: 'Le parc est enregistré et transmis à l’équipe commerciale, avec le message du client.',
+    },
+  ],
+  fonctions: [
+    {
+      titre: 'Scène 3D dans le navigateur',
+      texte: 'Plan d’eau, plage, ombres, ligne de sécurité : rien à installer.',
+    },
+    { titre: 'Générateur de parcs', texte: 'Des propositions cohérentes à l’infini, dans le budget fixé.' },
+    {
+      titre: 'Assistant conversationnel',
+      texte:
+        'Le client décrit son projet en français, l’assistant rédige le cahier des charges et propose un parc.',
+    },
+    {
+      titre: 'Contrôle des règles',
+      texte:
+        '15 règles de conception (distances, profondeur, zones de glisse, accès, surveillance) vérifiées en continu.',
+    },
+    { titre: 'Devis en temps réel', texte: 'Total, capacité, emprise, nomenclature et produits à prévoir.' },
+    {
+      titre: 'Vrai terrain',
+      texte: 'Recherche d’adresse, contour réel du lac, plan d’ancrage GPS exportable.',
+    },
+    { titre: 'Mode visite', texte: 'Des baigneurs animés et une caméra cinématique pour présenter le parc.' },
+    {
+      titre: 'Espace commercial',
+      texte: 'Comptes clients, projets, devis, clients à relancer et parc installé.',
+    },
+  ],
+  galerie: [
+    {
+      fichier: 'piscine.webp',
+      alt: 'Un parc gonflable dans un bassin de 25 mètres, avec plage dallée et local technique.',
+      legende: 'En piscine : bassins de 25 ou 50 m, modèles prêts à l’emploi.',
+    },
+    {
+      fichier: 'jouer.webp',
+      alt: 'Mode visite : des baigneurs animés parcourent les modules gonflables sur le lac.',
+      legende: 'En mode visite : le parc s’anime, avec ses baigneurs.',
+    },
+    {
+      fichier: 'demarrage.webp',
+      alt: 'Écran de départ de Parkcraft : bac à sable, piscine ou vrai terrain.',
+      legende: 'Au démarrage : trois façons de commencer, un parc proposé tout de suite.',
+    },
+  ],
+  demo: {
+    titre: 'Voyons ce que Parkcraft peut faire pour vous.',
+    texte:
+      'Nous vous le présentons en visio, sur votre catalogue ou votre plan d’eau, puis nous l’adaptons à votre marque : vos modules, vos prix, vos couleurs.',
+    bouton: 'Demander une démo',
+    sujet: 'Démo Parkcraft',
+  },
 };

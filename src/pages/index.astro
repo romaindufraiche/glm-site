@@ -330,6 +330,11 @@ const lettresContact = [...accueil.contact.titre];
                             {projet.lien.libelle}
                           </a>
                         )}
+                        {projet.page && (
+                          <a class="projet__produit" href={lien(projet.page.chemin)}>
+                            {projet.page.libelle}
+                          </a>
+                        )}
                       </div>
                       <div class="projet__ombre" />
                     </li>

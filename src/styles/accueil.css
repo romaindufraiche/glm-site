@@ -800,6 +800,29 @@ button:focus-visible {
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
 }
+/* Un produit que GLM vend : toute la carte mène à sa page. */
+.projet__produit {
+  justify-self: start;
+  padding: 0.55rem 0.9rem;
+  background: var(--encre);
+  color: var(--ivoire);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.projet__produit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+.projet__produit::after {
+  content: ' →';
+}
+.projet__produit:hover,
+.projet__produit:focus-visible {
+  background: var(--accent);
+}
 .projet h3 {
   font-family: var(--font-titre);
   font-weight: 400;
