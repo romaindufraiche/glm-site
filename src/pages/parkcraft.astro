@@ -1,0 +1,317 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Surtitre from '../components/Surtitre.astro';
+import Bouton from '../components/Bouton.astro';
+import { contact, parkcraft } from '../data/site';
+import { hebergement, lien } from '../lib/hebergement';
+import { imageDe } from '../lib/images';
+
+// « Demander une démo » ouvre le formulaire de contact, sujet déjà choisi ; sans formulaire
+// (copie GitHub Pages), un e-mail prérempli.
+const demande = hebergement.formulaire
+  ? lien(`/contact/?sujet=${encodeURIComponent(parkcraft.demo.sujet)}`)
+  : `mailto:${contact.email}?subject=${encodeURIComponent(parkcraft.demo.sujet)}`;
+const deux = (n: number) => String(n).padStart(2, '0');
+---
+
+<BaseLayout
+  titre={`${parkcraft.nom} · Configurateur 3D de parcs aquatiques`}
+  description={`${parkcraft.titre} ${parkcraft.texte}`}
+>
+  <section class="produit-tete surface-nuit" aria-labelledby="titre-produit">
+    <div class="container produit-tete__inner">
+      <div class="produit-tete__texte">
+        <Surtitre>{parkcraft.surtitre}</Surtitre>
+        <p class="produit-tete__nom">{parkcraft.nom}</p>
+        <h1 class="produit-tete__titre" id="titre-produit">
+          {parkcraft.titre}
+        </h1>
+        <p class="produit-tete__accroche">{parkcraft.texte}</p>
+        <div class="produit-tete__actions">
+          <Bouton href={demande} fleche>
+            {parkcraft.demo.bouton}
+          </Bouton>
+          <Bouton href="#fonctions" variante="secondaire">
+            Les fonctions
+          </Bouton>
+        </div>
+      </div>
+      <div class="produit-tete__capture">
+        <Image
+          src={imageDe('parkcraft', parkcraft.capture.fichier)}
+          alt={parkcraft.capture.alt}
+          widths={[720, 1080, 1440]}
+          sizes="(max-width: 64rem) 92vw, 52vw"
+          loading="eager"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="produit-bloc surface-ivoire" aria-labelledby="titre-pour">
+    <div class="container produit-bloc__inner">
+      <h2 class="produit-bloc__titre" id="titre-pour">
+        Pour qui ?
+      </h2>
+      <ul class="produit-cartes" role="list">
+        {parkcraft.pour.map((p) => (
+          <li class="produit-carte">
+            <h3>{p.titre}</h3>
+            <p>{p.texte}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="produit-bloc surface-ivoire produit-bloc--trait" aria-labelledby="titre-etapes">
+    <div class="container produit-bloc__inner">
+      <h2 class="produit-bloc__titre" id="titre-etapes">
+        Comment ça marche
+      </h2>
+      <ol class="produit-etapes" role="list">
+        {parkcraft.etapes.map((e, i) => (
+          <li class="produit-etape">
+            <span class="produit-etape__numero" aria-hidden="true">
+              {deux(i + 1)}
+            </span>
+            <h3>{e.titre}</h3>
+            <p>{e.texte}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section
+    class="produit-bloc surface-ivoire produit-bloc--trait"
+    id="fonctions"
+    aria-labelledby="titre-fonctions"
+  >
+    <div class="container produit-bloc__inner">
+      <h2 class="produit-bloc__titre" id="titre-fonctions">
+        Les fonctions
+      </h2>
+      <ul class="produit-fonctions" role="list">
+        {parkcraft.fonctions.map((f) => (
+          <li>
+            <h3>{f.titre}</h3>
+            <p>{f.texte}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="produit-bloc surface-ivoire produit-bloc--trait" aria-labelledby="titre-galerie">
+    <div class="container produit-bloc__inner">
+      <h2 class="produit-bloc__titre" id="titre-galerie">
+        En images
+      </h2>
+      <ul class="produit-galerie" role="list">
+        {parkcraft.galerie.map((g) => (
+          <li>
+            <figure>
+              <Image
+                src={imageDe('parkcraft', g.fichier)}
+                alt={g.alt}
+                widths={[480, 720, 1080]}
+                sizes="(max-width: 48rem) 92vw, 30vw"
+                loading="lazy"
+              />
+              <figcaption>{g.legende}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="produit-demo surface-nuit" aria-labelledby="titre-demo">
+    <div class="container produit-demo__inner">
+      <h2 id="titre-demo">{parkcraft.demo.titre}</h2>
+      <p>{parkcraft.demo.texte}</p>
+      <Bouton href={demande} fleche>
+        {parkcraft.demo.bouton}
+      </Bouton>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .produit-tete {
+    padding-block: calc(var(--section-y) * 0.8);
+  }
+
+  .produit-tete__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+
+  .produit-tete__texte {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .produit-tete__nom {
+    font-family: var(--font-titre);
+    font-size: var(--fs-h3);
+  }
+
+  .produit-tete__titre {
+    font-size: var(--fs-h2);
+  }
+
+  .produit-tete__accroche {
+    font-size: var(--fs-lead);
+    color: var(--texte-doux);
+  }
+
+  .produit-tete__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .produit-tete__capture :global(img),
+  .produit-galerie :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border: var(--border) solid var(--trait);
+  }
+
+  .produit-tete__capture :global(img) {
+    box-shadow: 0 2rem 4rem rgb(0 0 0 / 0.35);
+  }
+
+  .produit-bloc {
+    padding-block: var(--section-y);
+  }
+
+  .produit-bloc--trait {
+    padding-top: 0;
+  }
+
+  .produit-bloc__inner {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .produit-bloc__titre {
+    font-size: var(--fs-h3);
+    padding-top: var(--space-6);
+    border-top: var(--border) solid var(--pierre);
+  }
+
+  .produit-cartes,
+  .produit-etapes,
+  .produit-fonctions,
+  .produit-galerie {
+    display: grid;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .produit-cartes {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+
+  .produit-carte {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border: var(--border) solid var(--pierre);
+  }
+
+  .produit-etapes {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+
+  .produit-etape {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+  }
+
+  .produit-etape__numero {
+    font-family: var(--font-titre);
+    font-size: var(--fs-numero);
+    line-height: 1;
+    justify-self: start;
+    padding-bottom: var(--space-1);
+    border-bottom: 3px solid var(--corail);
+  }
+
+  .produit-fonctions {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-5) var(--space-6);
+  }
+
+  .produit-fonctions li {
+    display: grid;
+    gap: var(--space-1);
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--jade);
+  }
+
+  :is(.produit-carte, .produit-etape, .produit-fonctions li) h3 {
+    font-size: var(--fs-texte);
+    font-family: var(--font-texte);
+    font-weight: var(--fw-semibold);
+  }
+
+  :is(.produit-carte, .produit-etape, .produit-fonctions li) p {
+    color: var(--texte-doux);
+  }
+
+  .produit-galerie {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  .produit-galerie figure {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .produit-galerie figcaption {
+    font-size: var(--fs-petit);
+    color: var(--texte-doux);
+  }
+
+  .produit-demo {
+    padding-block: var(--section-y);
+  }
+
+  .produit-demo__inner {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+    max-width: 46rem;
+  }
+
+  .produit-demo h2 {
+    font-size: var(--fs-h2);
+  }
+
+  .produit-demo p {
+    font-size: var(--fs-lead);
+    color: var(--texte-doux);
+  }
+
+  @media (max-width: 64rem) {
+    .produit-tete__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
