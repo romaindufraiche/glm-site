@@ -969,6 +969,7 @@ button:focus-visible {
   perspective: 900px;
   perspective-origin: 50% 52%;
   overflow: hidden;
+  background: radial-gradient(ellipse at 50% 55%, #f6f2ea 0 35%, #ebe4d6 100%);
 }
 .galerie__monde {
   position: absolute;
@@ -978,25 +979,24 @@ button:focus-visible {
   height: 0;
   transform-style: preserve-3d;
 }
-.galerie__mur,
-.galerie__sol,
-.galerie__plafond {
+/* Le sol du parcours : des dalles posées le long du tracé, bordées de deux filets. */
+.galerie__piste,
+.galerie__cadres {
+  transform-style: preserve-3d;
+}
+.galerie__piste i {
   position: absolute;
   left: 0;
   top: 0;
-  backface-visibility: hidden;
-}
-.galerie__mur {
   background:
-    linear-gradient(to bottom, rgb(11 21 51 / 0.05), transparent 12%, transparent 88%, rgb(11 21 51 / 0.08)),
-    #efe9dd;
-}
-.galerie__sol {
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 158px, rgb(11 21 51 / 0.07) 158px 160px), #e4ddcf;
-}
-.galerie__plafond {
-  background: #f6f2ea;
+    linear-gradient(
+      to right,
+      rgb(11 21 51 / 0.4) 0 2px,
+      transparent 2px calc(100% - 2px),
+      rgb(11 21 51 / 0.4) calc(100% - 2px)
+    ),
+    linear-gradient(to bottom, rgb(11 21 51 / 0.08) 0 2px, transparent 2px), #e6dfd1;
+  backface-visibility: visible;
 }
 .galerie__cadres {
   margin: 0;
@@ -1010,7 +1010,6 @@ button:focus-visible {
   top: 0;
   display: grid;
   gap: 0.5rem;
-  backface-visibility: hidden;
 }
 .cadre__bouton {
   position: relative;
@@ -1431,9 +1430,7 @@ button:focus-visible {
   height: auto;
   perspective: none;
 }
-.statique .galerie__mur,
-.statique .galerie__sol,
-.statique .galerie__plafond,
+.statique .galerie__piste,
 .statique .galerie__theme,
 .statique .galerie__themes {
   display: none;

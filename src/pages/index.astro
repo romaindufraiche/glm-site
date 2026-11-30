@@ -424,17 +424,12 @@ const lettresContact = [...accueil.contact.titre];
         </div>
       </div>
 
-      <!-- T’as cru ? : une galerie. Au centre, le thème de la semaine ; sur les murs, ses épisodes. -->
+      <!-- T’as cru ? : un parcours en galerie. Au centre, le thème ; de part et d’autre, ses épisodes. -->
       <section id="tascru" class="piste sur-ivoire" data-fond="ivoire" aria-labelledby="titre-tascru">
         <div class="etage">
           <div class="galerie" aria-label={`Les ${episodes.length} épisodes, par thème`}>
-            <div class="galerie__monde galerie__salle" aria-hidden="true">
-              <div class="galerie__mur galerie__mur--g"></div>
-              <div class="galerie__mur galerie__mur--d"></div>
-              <div class="galerie__sol"></div>
-              <div class="galerie__plafond"></div>
-            </div>
             <div class="galerie__monde" id="galerie">
+              <div class="galerie__piste" id="galerie-piste" aria-hidden="true"></div>
               <ul class="galerie__cadres" role="list">
                 {themes.flatMap((theme, t) =>
                   theme.episodes.map((episode, k) => (
