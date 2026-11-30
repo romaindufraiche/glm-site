@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { contact, media } from '../../src/data/site';
+import { contact, media, parkcraft } from '../../src/data/site';
 
 /** Amène la visite à une progression précise d’une section épinglée. */
 async function aller(page: Page, section: string, progression: number) {
@@ -108,6 +108,19 @@ test.describe('Page d’accueil', () => {
     await expect(lecteur.getByRole('heading')).toHaveText((await cadre.getAttribute('data-titre')) ?? '');
     await page.keyboard.press('Escape');
     await expect(lecteur).toBeHidden();
+  });
+
+  test('Parkcraft : sa carte mène à sa page produit, qui propose une démo', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.locator('#projets').getByRole('link', { name: /Découvrir le produit/ }),
+    ).toHaveAttribute('href', '/parkcraft/');
+    await page.goto('/parkcraft/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(parkcraft.titre);
+    const demo = page.getByRole('link', { name: /Demander une démo/ }).first();
+    await expect(demo).toHaveAttribute('href', `/contact/?sujet=${encodeURIComponent(parkcraft.demo.sujet)}`);
+    await demo.click();
+    await expect(page.locator('#contact-sujet')).toHaveValue(parkcraft.demo.sujet);
   });
 
   test('la bibliothèque « T’as cru ? » range tous les épisodes par semaine', async ({ page }) => {
