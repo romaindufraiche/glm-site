@@ -54,7 +54,7 @@ export interface Projet {
   animation?: AnimationProjet;
   lien?: { url: string; libelle: string };
   /**
-   * Produit que GLM vend : sa carte mène à sa page dédiée (chemin interne, ex. « /parkcraft/ »),
+   * Produit que GLM vend : sa carte mène à sa page dédiée (chemin interne, ex. « /configurateur-parcs-aquatiques/ »),
    * avec un bouton pour demander une démo.
    */
   page?: { chemin: string; libelle: string };
@@ -163,7 +163,7 @@ export const contact = {
   whatsappMessage: 'Bonjour GLM, je souhaite échanger sur un projet.',
   /** Script PHP de traitement du formulaire, déposé avec le site sur OVH (voir public/contact.php). */
   endpoint: '/contact.php',
-  sujets: ['Web & communication', 'Automatisation & IA', 'Robotique', 'Démo Parkcraft', 'Autre'],
+  sujets: ['Web & communication', 'Automatisation & IA', 'Robotique', 'Démo MyPark', 'Autre'],
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -223,22 +223,17 @@ export const expertises: Expertise[] = [
 // L’ordre alterne les domaines (robotique, web, IA…) : c’est l’ordre de l’anneau.
 export const projets: Projet[] = [
   {
-    nom: 'Parkcraft, le configurateur 3D de parcs aquatiques',
-    client: 'Produit GLM',
+    nom: 'MyPark, le configurateur 3D de parcs aquatiques',
+    client: 'Produit GLM · Marque blanche',
     calibre: 'web',
     description:
-      'Notre logiciel pour concevoir un parc aquatique gonflable en 3D : on choisit un lac, une piscine ou son vrai plan d’eau, un parc conforme est proposé aussitôt, avec son devis. On l’ajuste à la souris, on le visite avec ses baigneurs, puis on demande le devis.',
-    points: [
-      'Scène 3D dans le navigateur',
-      'Générateur de parcs',
-      'Règles de sécurité',
-      'Devis en temps réel',
-    ],
+      'MyPark est un logiciel que nous vendons en marque blanche : vos clients conçoivent leur parc aquatique gonflable en 3D, sur leur plan d’eau, avec son prix aussitôt. Générateur, assistant, tracé au stylo et visite animée, sur votre site Internet ou sur un portail à votre nom.',
+    points: ['Marque blanche', 'Générateur de parcs', 'Assistant', 'Devis en temps réel'],
     image: {
-      fichier: 'parkcraft.webp',
-      alt: 'Parkcraft : un parc aquatique gonflable généré sur un lac, avec son prix, sa capacité et ses dimensions.',
+      fichier: 'configurateur.webp',
+      alt: 'Le configurateur : un parc aquatique gonflable généré sur un lac, avec son prix, sa capacité et ses dimensions.',
     },
-    page: { chemin: '/parkcraft/', libelle: 'Découvrir le produit' },
+    page: { chemin: '/configurateur-parcs-aquatiques/', libelle: 'Découvrir le produit' },
   },
   {
     nom: 'L’échiquier autonome',
@@ -513,9 +508,138 @@ export const media: {
     7: 'Gouvernance et qualité des données',
     8: 'Gérer un projet',
     9: 'Créer son entreprise',
+    10: 'Premiers pas en finance',
+    11: 'Les coulisses de Noël',
+    12: '2026, l’année en revue',
   },
   /** Du plus récent au plus ancien. */
   episodes: [
+    {
+      semaine: 12,
+      numero: 5,
+      titre: 'J’ai tout compris à la tech\u00a0?',
+      replique: 'Plus rien à apprendre\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 12,
+      numero: 4,
+      titre: 'L’IA reste dans l’ordinateur\u00a0?',
+      replique: 'Elle ne touche à rien\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 12,
+      numero: 3,
+      titre: 'L’IA, c’est une petite bulle\u00a0?',
+      replique: 'La bulle va éclater\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 12,
+      numero: 2,
+      titre: 'L’IA, une affaire d’entreprises\u00a0?',
+      replique: 'Les gouvernements n’y sont pour rien\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 12,
+      numero: 1,
+      titre: 'En 2026, l’IA n’a pas changé\u00a0?',
+      replique: 'Un chatbot, rien de neuf\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 11,
+      numero: 5,
+      titre: 'Les retours finissent à la poubelle\u00a0?',
+      replique: 'Je n’ose pas renvoyer le pull\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 11,
+      numero: 4,
+      titre: 'Cinq étoiles, c’est forcément bien\u00a0?',
+      replique: 'Des centaines d’avis\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 11,
+      numero: 3,
+      titre: 'Black Friday, tout est moins cher\u00a0?',
+      replique: '−50\u00a0% partout\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 11,
+      numero: 2,
+      titre: 'Un prix, c’est le même pour tout le monde\u00a0?',
+      replique: 'Sinon, c’est de la triche\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 11,
+      numero: 1,
+      titre: 'Livré en une nuit, c’est magique\u00a0?',
+      replique: 'Mon colis a traversé la France\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 10,
+      numero: 5,
+      titre: 'Le Bitcoin, c’est anonyme\u00a0?',
+      replique: 'Personne ne sait qui paie quoi\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 10,
+      numero: 4,
+      titre: 'La blockchain, c’est juste le Bitcoin\u00a0?',
+      replique: 'Ça sert juste à spéculer\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 10,
+      numero: 3,
+      titre: 'Elle perd de l’argent, elle vaut des milliards\u00a0?',
+      replique: 'C’est mathématiquement impossible\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 10,
+      numero: 2,
+      titre: 'Racheter sans argent, impossible\u00a0?',
+      replique: 'Il faut tout avoir sur son compte\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 10,
+      numero: 1,
+      titre: 'Un fonds, c’est une banque\u00a0?',
+      replique: 'Ils prêtent et encaissent\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 9,
+      numero: 5,
+      titre: 'Lever des fonds, c’est emprunter\u00a0?',
+      replique: 'Maintenant, il faut rembourser\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 9,
+      numero: 4,
+      titre: 'Une holding, un truc de riches\u00a0?',
+      replique: 'Pour cacher son argent\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 9,
+      numero: 3,
+      titre: 'Une asso ne gagne pas d’argent\u00a0?',
+      replique: 'Le bénéfice, c’est illégal\u00a0!',
+      video: true,
+    },
     {
       semaine: 9,
       numero: 2,
@@ -779,80 +903,135 @@ export const media: {
 };
 
 /* ------------------------------------------------------------------ */
-/* Produit : Parkcraft                                                */
+/* Produit : le configurateur 3D de parcs aquatiques (marque blanche) */
 /* ------------------------------------------------------------------ */
 
-/** Page produit de Parkcraft (/parkcraft/). Captures dans src/assets/parkcraft/ (1440 × 900). */
-export const parkcraft = {
-  nom: 'Parkcraft',
-  surtitre: 'Produit GLM · Configurateur 3D',
-  titre: 'Concevez un parc aquatique gonflable en 3D, devis compris.',
+/**
+ * Page produit du configurateur (/configurateur-parcs-aquatiques/). Vendu en marque blanche : le nom
+ * de l’outil d’origine n’apparaît nulle part ; notre offre s’appelle MyPark. Captures dans src/assets/configurateur/ (1280 × 800) ; animations
+ * d’utilisation dans public/videos/configurateur-<nom>.webm et .mp4, avec leur affiche
+ * src/assets/configurateur/<nom>.webp.
+ */
+export const configurateur = {
+  surtitre: 'MyPark · Produit GLM en marque blanche',
+  titre: 'MyPark, le configurateur 3D de parcs aquatiques à votre marque.',
   texte:
-    'Parkcraft propose en quelques secondes un parc conforme aux règles de sécurité, sur un lac, dans une piscine ou sur votre vrai plan d’eau. Vos clients l’ajustent, le visitent en 3D et vous envoient leur demande de devis.',
-  capture: {
-    fichier: 'lac.webp',
-    alt: 'Un parc aquatique gonflable généré sur un lac, avec son prix, sa capacité et ses dimensions.',
+    'Vos clients conçoivent leur parc aquatique gonflable en 3D, sur leur plan d’eau, et voient son prix aussitôt. Nous le livrons en marque blanche, à vos couleurs, avec votre catalogue et vos prix : intégré à votre site Internet, ou sur un portail à votre nom.',
+  animation: {
+    video: 'generation',
+    alt: 'Animation : un clic sur « Générer un parc » propose à chaque fois un nouveau parc gonflable, avec son prix.',
+  },
+  integration: {
+    titre: 'En marque blanche, comme vous le voulez',
+    options: [
+      {
+        titre: 'Sur votre site Internet',
+        texte:
+          'Le configurateur s’intègre à vos pages : vos visiteurs conçoivent leur parc sans quitter votre site.',
+      },
+      {
+        titre: 'Via un portail',
+        texte:
+          'Un portail à votre nom, avec les comptes de vos clients, leurs projets enregistrés et votre espace commercial.',
+      },
+    ],
+    marque: [
+      'Votre logo et vos couleurs',
+      'Votre catalogue de modules',
+      'Vos prix',
+      'Vos règles de conception',
+    ],
+  },
+  enAction: {
+    titre: 'Voyez-le en action',
+    animations: [
+      {
+        video: 'generation',
+        titre: 'Un parc aléatoire, en un clic',
+        texte:
+          'Le générateur propose un parc cohérent selon le public, la capacité, l’intensité et le budget. Chaque clic donne une nouvelle proposition, toujours conforme aux règles de conception.',
+        alt: 'Animation : à chaque clic sur « Générer un parc », un nouveau parc apparaît sur le lac, avec son prix.',
+      },
+      {
+        video: 'assistant',
+        titre: 'Notre assistant',
+        texte:
+          'Le client décrit son projet en français, avec ses mots : budget, nombre de personnes, toboggan… L’assistant rassemble le cahier des charges, pose les questions qui manquent, puis propose le parc.',
+        alt: 'Animation : le client écrit sa demande à l’assistant, qui propose un parc correspondant.',
+      },
+      {
+        video: 'stylo',
+        titre: 'Le parc dessiné au stylo',
+        texte:
+          'Un tracé à main levée sur l’eau devient un parcours de modules alignés et réellement connectés, selon les règles du générateur.',
+        alt: 'Animation : un trait dessiné à main levée sur le lac se transforme en parcours de modules gonflables.',
+      },
+      {
+        video: 'visite',
+        titre: 'La visite animée',
+        texte:
+          'Des baigneurs parcourent le parc et une caméra cinématique le met en scène : de quoi convaincre une direction ou des élus avant l’achat.',
+        alt: 'Animation : des baigneurs animés parcourent les modules du parc sur le lac.',
+      },
+    ],
+  },
+  avantages: {
+    titre: 'Les avantages',
+    pourVous: {
+      titre: 'Pour vous',
+      points: [
+        'Des demandes de devis qualifiées : le parc, son prix et les coordonnées du client arrivent ensemble.',
+        'Un commercial disponible jour et nuit : vos clients conçoivent leur parc sans attendre un rendez-vous.',
+        'Moins d’allers-retours avec le bureau d’études : chaque parc respecte vos règles de conception.',
+        'Un espace commercial : tableau de bord, devis, clients à relancer avec un message prêt à envoyer.',
+        'Le suivi du parc installé : usure des modules, remplacements à prévoir par saison, renouvellements à proposer.',
+        'Un plan d’ancrage GPS exportable pour l’équipe de pose.',
+      ],
+    },
+    pourVosClients: {
+      titre: 'Pour vos clients',
+      points: [
+        'Leur parc sur leur vrai plan d’eau, retrouvé sur la carte, ou dans leur piscine.',
+        'Un prix immédiat, mis à jour à chaque modification.',
+        'Quatre façons de concevoir : le générateur, l’assistant, le stylo ou le glisser-déposer.',
+        'Une visite animée pour présenter le projet.',
+        'Leurs projets enregistrés, à reprendre plus tard.',
+      ],
+    },
   },
   pour: [
     {
       titre: 'Fabricants',
       texte:
-        'Un configurateur à votre catalogue, qui transforme les visiteurs en demandes de devis qualifiées.',
+        'Un configurateur à votre catalogue, qui transforme les visiteurs de votre site en demandes de devis.',
     },
     {
-      titre: 'Loueurs et exploitants',
-      texte: 'Des propositions d’agencement chiffrées, et le suivi de vos modules saison après saison.',
+      titre: 'Distributeurs et loueurs',
+      texte:
+        'Des propositions d’agencement chiffrées en quelques minutes, et le suivi de vos modules saison après saison.',
     },
     {
       titre: 'Bases de loisirs et piscines',
       texte:
-        'Voir le parc sur votre plan d’eau avant de l’acheter, et le présenter à vos élus ou à votre direction.',
+        'Voir le parc sur son plan d’eau avant de l’acheter, et le présenter à sa direction ou à ses élus.',
     },
   ],
   etapes: [
     {
       titre: 'Choisir le terrain',
-      texte: 'Un lac imaginaire, un bassin de 25 ou 50 m, ou votre vrai plan d’eau retrouvé sur la carte.',
+      texte: 'Un lac imaginaire, un bassin de 25 ou 50 m, ou son vrai plan d’eau retrouvé sur la carte.',
     },
     {
       titre: 'Recevoir un parc',
-      texte: 'Un parc cohérent est généré aussitôt, selon le public, la capacité, l’intensité et le budget.',
+      texte: 'Un parc cohérent est proposé aussitôt, à générer, demander à l’assistant ou dessiner au stylo.',
     },
     {
       titre: 'L’ajuster',
-      texte:
-        'Glisser-déposer, aimantation des modules, tracé à main levée : les règles et le devis suivent en direct.',
+      texte: 'Glisser-déposer, aimantation des modules : les règles et le devis suivent en direct.',
     },
     {
       titre: 'Demander le devis',
-      texte: 'Le parc est enregistré et transmis à l’équipe commerciale, avec le message du client.',
-    },
-  ],
-  fonctions: [
-    {
-      titre: 'Scène 3D dans le navigateur',
-      texte: 'Plan d’eau, plage, ombres, ligne de sécurité : rien à installer.',
-    },
-    { titre: 'Générateur de parcs', texte: 'Des propositions cohérentes à l’infini, dans le budget fixé.' },
-    {
-      titre: 'Assistant conversationnel',
-      texte:
-        'Le client décrit son projet en français, l’assistant rédige le cahier des charges et propose un parc.',
-    },
-    {
-      titre: 'Contrôle des règles',
-      texte:
-        '15 règles de conception (distances, profondeur, zones de glisse, accès, surveillance) vérifiées en continu.',
-    },
-    { titre: 'Devis en temps réel', texte: 'Total, capacité, emprise, nomenclature et produits à prévoir.' },
-    {
-      titre: 'Vrai terrain',
-      texte: 'Recherche d’adresse, contour réel du lac, plan d’ancrage GPS exportable.',
-    },
-    { titre: 'Mode visite', texte: 'Des baigneurs animés et une caméra cinématique pour présenter le parc.' },
-    {
-      titre: 'Espace commercial',
-      texte: 'Comptes clients, projets, devis, clients à relancer et parc installé.',
+      texte: 'Le parc est enregistré et transmis à votre équipe commerciale, avec le message du client.',
     },
   ],
   galerie: [
@@ -862,21 +1041,16 @@ export const parkcraft = {
       legende: 'En piscine : bassins de 25 ou 50 m, modèles prêts à l’emploi.',
     },
     {
-      fichier: 'jouer.webp',
-      alt: 'Mode visite : des baigneurs animés parcourent les modules gonflables sur le lac.',
-      legende: 'En mode visite : le parc s’anime, avec ses baigneurs.',
-    },
-    {
       fichier: 'demarrage.webp',
-      alt: 'Écran de départ de Parkcraft : bac à sable, piscine ou vrai terrain.',
+      alt: 'Écran de départ du configurateur : bac à sable, piscine ou vrai terrain.',
       legende: 'Au démarrage : trois façons de commencer, un parc proposé tout de suite.',
     },
   ],
   demo: {
-    titre: 'Voyons ce que Parkcraft peut faire pour vous.',
+    titre: 'Voyons ce que le configurateur peut faire pour vous.',
     texte:
-      'Nous vous le présentons en visio, sur votre catalogue ou votre plan d’eau, puis nous l’adaptons à votre marque : vos modules, vos prix, vos couleurs.',
+      'Nous vous le présentons en visio, sur votre catalogue ou votre plan d’eau, puis nous l’installons à votre marque : sur votre site Internet ou sur votre portail.',
     bouton: 'Demander une démo',
-    sujet: 'Démo Parkcraft',
+    sujet: 'Démo MyPark',
   },
 };

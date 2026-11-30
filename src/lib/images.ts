@@ -6,7 +6,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>('../assets/**/*.{png
 
 /** Image déposée dans src/assets/<dossier>/ : le build échoue si le fichier cité dans site.ts n’existe pas. */
 export function imageDe(
-  dossier: 'equipe' | 'projets' | 'tascru' | 'parkcraft',
+  dossier: 'equipe' | 'projets' | 'tascru' | 'configurateur',
   fichier: string,
 ): ImageMetadata {
   const image = images[`../assets/${dossier}/${fichier}`]?.default;

@@ -6,7 +6,7 @@ for (const chemin of [
   '/',
   '/contact/',
   '/tascru/',
-  '/parkcraft/',
+  '/configurateur-parcs-aquatiques/',
   '/mentions-legales/',
   '/confidentialite/',
   '/message-envoye/',

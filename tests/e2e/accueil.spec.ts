@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { contact, media, parkcraft } from '../../src/data/site';
+import { configurateur, contact, media } from '../../src/data/site';
 
 /** Amène la visite à une progression précise d’une section épinglée. */
 async function aller(page: Page, section: string, progression: number) {
@@ -110,17 +110,29 @@ test.describe('Page d’accueil', () => {
     await expect(lecteur).toBeHidden();
   });
 
-  test('Parkcraft : sa carte mène à sa page produit, qui propose une démo', async ({ page }) => {
+  test('le configurateur : sa carte mène à sa page produit, en marque blanche, qui propose une démo', async ({
+    page,
+  }) => {
+    const chemin = '/configurateur-parcs-aquatiques/';
     await page.goto('/');
     await expect(
       page.locator('#projets').getByRole('link', { name: /Découvrir le produit/ }),
-    ).toHaveAttribute('href', '/parkcraft/');
-    await page.goto('/parkcraft/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(parkcraft.titre);
+    ).toHaveAttribute('href', chemin);
+    await page.goto(chemin);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(configurateur.titre);
+    // Vendu en marque blanche : le nom de l’outil n’apparaît nulle part.
+    await expect(page.locator('body')).not.toContainText(/parkcraft/i);
+    await expect(page.locator('body')).toContainText('MyPark');
+    await expect(page.locator('video[data-animation]')).toHaveCount(
+      configurateur.enAction.animations.length + 1,
+    );
     const demo = page.getByRole('link', { name: /Demander une démo/ }).first();
-    await expect(demo).toHaveAttribute('href', `/contact/?sujet=${encodeURIComponent(parkcraft.demo.sujet)}`);
+    await expect(demo).toHaveAttribute(
+      'href',
+      `/contact/?sujet=${encodeURIComponent(configurateur.demo.sujet)}`,
+    );
     await demo.click();
-    await expect(page.locator('#contact-sujet')).toHaveValue(parkcraft.demo.sujet);
+    await expect(page.locator('#contact-sujet')).toHaveValue(configurateur.demo.sujet);
   });
 
   test('la bibliothèque « T’as cru ? » range tous les épisodes par semaine', async ({ page }) => {
