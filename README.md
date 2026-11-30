@@ -170,6 +170,12 @@ Mise en place, une seule fois, depuis votre ordinateur :
 6. Déposer une fois `glm-contact-config.php` à côté de `www/` (voir « Première installation ») : le
    déploiement ne le transmet jamais, il ne doit pas être dans le dépôt.
 
+**Sans clé SSH**, le workflow utilise les secrets `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD` et
+`SFTP_PORT` (22 : SFTP ; 21 : FTP chiffré), les mêmes que pour les démos, et transfère le site avec
+lftp, avec la même règle (copie exacte de `dist/` dans `www/`). Lancé à la main, il fait par défaut un
+**essai à blanc** : le journal montre ce qui serait envoyé ou supprimé ; relancer avec « essai » décoché
+pour mettre en ligne.
+
 La clé privée n’est jamais écrite dans le dépôt ni affichée dans les journaux ; elle est effacée de la
 machine GitHub à la fin de chaque déploiement. Pour exiger une validation manuelle avant chaque mise en
 ligne : **Settings → Environments → production → Required reviewers**.
