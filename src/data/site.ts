@@ -823,6 +823,20 @@ export const configurateur = {
           'Le générateur propose un parc cohérent selon le public, la capacité, l’intensité et le budget. Chaque clic donne une nouvelle proposition, toujours conforme aux règles de conception.',
         alt: 'Animation : à chaque clic sur « Générer un parc », un nouveau parc apparaît sur le lac, avec son prix.',
       },
+      {
+        video: 'assistant',
+        titre: 'Notre assistant',
+        texte:
+          'Le client décrit son projet en français, avec ses mots : budget, nombre de personnes, toboggan… L’assistant rassemble le cahier des charges, pose les questions qui manquent, puis propose le parc.',
+        alt: 'Animation : le client écrit sa demande à l’assistant, qui propose un parc correspondant.',
+      },
+      {
+        video: 'stylo',
+        titre: 'Le parc dessiné au stylo',
+        texte:
+          'Un tracé à main levée sur l’eau devient un parcours de modules alignés et réellement connectés, selon les règles du générateur.',
+        alt: 'Animation : un trait dessiné à main levée sur le lac se transforme en parcours de modules gonflables.',
+      },
     ],
   },
   avantages: {
