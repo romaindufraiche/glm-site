@@ -8,7 +8,7 @@
  */
 declare(strict_types=1);
 
-const GLM_SUJETS = ['Web & communication', 'Automatisation & IA', 'Robotique', 'Démo configurateur 3D', 'Autre'];
+const GLM_SUJETS = ['Web & communication', 'Automatisation & IA', 'Robotique', 'Démo MyPark', 'Autre'];
 const GLM_LIMITES = [
     'nom' => [2, 100],
     'email' => [3, 254],

@@ -163,7 +163,7 @@ export const contact = {
   whatsappMessage: 'Bonjour GLM, je souhaite échanger sur un projet.',
   /** Script PHP de traitement du formulaire, déposé avec le site sur OVH (voir public/contact.php). */
   endpoint: '/contact.php',
-  sujets: ['Web & communication', 'Automatisation & IA', 'Robotique', 'Démo configurateur 3D', 'Autre'],
+  sujets: ['Web & communication', 'Automatisation & IA', 'Robotique', 'Démo MyPark', 'Autre'],
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -223,11 +223,11 @@ export const expertises: Expertise[] = [
 // L’ordre alterne les domaines (robotique, web, IA…) : c’est l’ordre de l’anneau.
 export const projets: Projet[] = [
   {
-    nom: 'Le configurateur 3D de parcs aquatiques',
+    nom: 'MyPark, le configurateur 3D de parcs aquatiques',
     client: 'Produit GLM · Marque blanche',
     calibre: 'web',
     description:
-      'Un logiciel que nous vendons en marque blanche : vos clients conçoivent leur parc aquatique gonflable en 3D, sur leur plan d’eau, avec son prix aussitôt. Générateur, assistant, tracé au stylo et visite animée, sur votre site Internet ou sur un portail à votre nom.',
+      'MyPark est un logiciel que nous vendons en marque blanche : vos clients conçoivent leur parc aquatique gonflable en 3D, sur leur plan d’eau, avec son prix aussitôt. Générateur, assistant, tracé au stylo et visite animée, sur votre site Internet ou sur un portail à votre nom.',
     points: ['Marque blanche', 'Générateur de parcs', 'Assistant', 'Devis en temps réel'],
     image: {
       fichier: 'configurateur.webp',
@@ -508,9 +508,138 @@ export const media: {
     7: 'Gouvernance et qualité des données',
     8: 'Gérer un projet',
     9: 'Créer son entreprise',
+    10: 'Premiers pas en finance',
+    11: 'Les coulisses de Noël',
+    12: '2026, l’année en revue',
   },
   /** Du plus récent au plus ancien. */
   episodes: [
+    {
+      semaine: 12,
+      numero: 5,
+      titre: 'J’ai tout compris à la tech\u00a0?',
+      replique: 'Plus rien à apprendre\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 12,
+      numero: 4,
+      titre: 'L’IA reste dans l’ordinateur\u00a0?',
+      replique: 'Elle ne touche à rien\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 12,
+      numero: 3,
+      titre: 'L’IA, c’est une petite bulle\u00a0?',
+      replique: 'La bulle va éclater\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 12,
+      numero: 2,
+      titre: 'L’IA, une affaire d’entreprises\u00a0?',
+      replique: 'Les gouvernements n’y sont pour rien\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 12,
+      numero: 1,
+      titre: 'En 2026, l’IA n’a pas changé\u00a0?',
+      replique: 'Un chatbot, rien de neuf\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 11,
+      numero: 5,
+      titre: 'Les retours finissent à la poubelle\u00a0?',
+      replique: 'Je n’ose pas renvoyer le pull\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 11,
+      numero: 4,
+      titre: 'Cinq étoiles, c’est forcément bien\u00a0?',
+      replique: 'Des centaines d’avis\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 11,
+      numero: 3,
+      titre: 'Black Friday, tout est moins cher\u00a0?',
+      replique: '−50\u00a0% partout\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 11,
+      numero: 2,
+      titre: 'Un prix, c’est le même pour tout le monde\u00a0?',
+      replique: 'Sinon, c’est de la triche\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 11,
+      numero: 1,
+      titre: 'Livré en une nuit, c’est magique\u00a0?',
+      replique: 'Mon colis a traversé la France\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 10,
+      numero: 5,
+      titre: 'Le Bitcoin, c’est anonyme\u00a0?',
+      replique: 'Personne ne sait qui paie quoi\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 10,
+      numero: 4,
+      titre: 'La blockchain, c’est juste le Bitcoin\u00a0?',
+      replique: 'Ça sert juste à spéculer\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 10,
+      numero: 3,
+      titre: 'Elle perd de l’argent, elle vaut des milliards\u00a0?',
+      replique: 'C’est mathématiquement impossible\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 10,
+      numero: 2,
+      titre: 'Racheter sans argent, impossible\u00a0?',
+      replique: 'Il faut tout avoir sur son compte\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 10,
+      numero: 1,
+      titre: 'Un fonds, c’est une banque\u00a0?',
+      replique: 'Ils prêtent et encaissent\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 9,
+      numero: 5,
+      titre: 'Lever des fonds, c’est emprunter\u00a0?',
+      replique: 'Maintenant, il faut rembourser\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 9,
+      numero: 4,
+      titre: 'Une holding, un truc de riches\u00a0?',
+      replique: 'Pour cacher son argent\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 9,
+      numero: 3,
+      titre: 'Une asso ne gagne pas d’argent\u00a0?',
+      replique: 'Le bénéfice, c’est illégal\u00a0!',
+      video: true,
+    },
     {
       semaine: 9,
       numero: 2,
@@ -779,13 +908,13 @@ export const media: {
 
 /**
  * Page produit du configurateur (/configurateur-parcs-aquatiques/). Vendu en marque blanche : le nom
- * de l’outil n’apparaît nulle part. Captures dans src/assets/configurateur/ (1280 × 800) ; animations
+ * de l’outil d’origine n’apparaît nulle part ; notre offre s’appelle MyPark. Captures dans src/assets/configurateur/ (1280 × 800) ; animations
  * d’utilisation dans public/videos/configurateur-<nom>.webm et .mp4, avec leur affiche
  * src/assets/configurateur/<nom>.webp.
  */
 export const configurateur = {
-  surtitre: 'Produit GLM · En marque blanche',
-  titre: 'Un configurateur 3D de parcs aquatiques, à votre marque.',
+  surtitre: 'MyPark · Produit GLM en marque blanche',
+  titre: 'MyPark, le configurateur 3D de parcs aquatiques à votre marque.',
   texte:
     'Vos clients conçoivent leur parc aquatique gonflable en 3D, sur leur plan d’eau, et voient son prix aussitôt. Nous le livrons en marque blanche, à vos couleurs, avec votre catalogue et vos prix : intégré à votre site Internet, ou sur un portail à votre nom.',
   animation: {
@@ -922,6 +1051,6 @@ export const configurateur = {
     texte:
       'Nous vous le présentons en visio, sur votre catalogue ou votre plan d’eau, puis nous l’installons à votre marque : sur votre site Internet ou sur votre portail.',
     bouton: 'Demander une démo',
-    sujet: 'Démo configurateur 3D',
+    sujet: 'Démo MyPark',
   },
 };

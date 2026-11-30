@@ -7,7 +7,7 @@ export const SUJETS = [
   'Web & communication',
   'Automatisation & IA',
   'Robotique',
-  'Démo configurateur 3D',
+  'Démo MyPark',
   'Autre',
 ] as const;
 export type Sujet = (typeof SUJETS)[number];

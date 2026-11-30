@@ -122,6 +122,7 @@ test.describe('Page d’accueil', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(configurateur.titre);
     // Vendu en marque blanche : le nom de l’outil n’apparaît nulle part.
     await expect(page.locator('body')).not.toContainText(/parkcraft/i);
+    await expect(page.locator('body')).toContainText('MyPark');
     await expect(page.locator('video[data-animation]')).toHaveCount(
       configurateur.enAction.animations.length + 1,
     );
