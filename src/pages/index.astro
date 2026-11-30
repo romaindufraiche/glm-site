@@ -16,6 +16,8 @@ import {
 } from '../data/site';
 import { hebergement, lien, projetsAffiches } from '../lib/hebergement';
 import { imageDe } from '../lib/images';
+import { episodes } from '../lib/episodes';
+import LecteurEpisode from '../components/LecteurEpisode.astro';
 
 const deux = (n: number) => String(n).padStart(2, '0');
 
@@ -55,16 +57,23 @@ const projets = await Promise.all(
   }),
 );
 
-// Le manège doit compter au moins huit miniatures pour tourner en boucle : avec moins d’épisodes,
-// ils sont répétés, et les copies sont masquées aux lecteurs d’écran.
-const episodes = media.episodes.map((episode) => ({
-  ...episode,
-  image: imageDe('tascru', episode.miniature),
-}));
-const manege = [
-  ...episodes.map((e) => ({ ...e, copie: false })),
-  ...(episodes.length < 8 ? episodes.map((e) => ({ ...e, copie: true })) : []),
-];
+// T’as cru ? : une salle de la galerie par thème (une semaine = un thème), la plus récente d’abord.
+const fiches = await Promise.all(
+  episodes.map(async (episode) => ({
+    ...episode,
+    grande: (await getImage({ src: episode.image, width: 720, format: 'webp' })).src,
+  })),
+);
+const themes = [...new Set(fiches.map((e) => e.semaine))]
+  .sort((a, b) => b - a)
+  .map((semaine) => {
+    const liste = fiches.filter((e) => e.semaine === semaine).sort((a, b) => a.numero - b.numero);
+    return {
+      semaine,
+      nom: media.themes[semaine] ?? `Semaine ${semaine}`,
+      episodes: liste,
+    };
+  });
 const lienWhatsApp = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(contact.whatsappMessage)}`;
 
 const motsCap = vision.cap.split(' ');
@@ -321,6 +330,11 @@ const lettresContact = [...accueil.contact.titre];
                             {projet.lien.libelle}
                           </a>
                         )}
+                        {projet.page && (
+                          <a class="projet__produit" href={lien(projet.page.chemin)}>
+                            {projet.page.libelle}
+                          </a>
+                        )}
                       </div>
                       <div class="projet__ombre" />
                     </li>
@@ -415,9 +429,43 @@ const lettresContact = [...accueil.contact.titre];
         </div>
       </div>
 
-      <!-- T’as cru ? -->
+      <!-- T’as cru ? : un parcours en galerie. Au centre, le thème ; de part et d’autre, ses épisodes. -->
       <section id="tascru" class="piste sur-ivoire" data-fond="ivoire" aria-labelledby="titre-tascru">
         <div class="etage">
+          <div class="galerie" aria-label={`Les ${episodes.length} épisodes, par thème`}>
+            <div class="galerie__monde" id="galerie">
+              <div class="galerie__piste" id="galerie-piste" aria-hidden="true"></div>
+              <ul class="galerie__cadres" role="list">
+                {themes.flatMap((theme, t) =>
+                  theme.episodes.map((episode, k) => (
+                    <li class="cadre" data-t={t} data-k={k}>
+                      <button
+                        class="cadre__bouton"
+                        type="button"
+                        data-lecteur
+                        data-titre={episode.titre}
+                        data-replique={episode.replique}
+                        data-theme={`${theme.nom} · semaine ${theme.semaine}, épisode ${episode.numero}`}
+                        data-image={episode.grande}
+                        data-video={episode.video}
+                        aria-label={`${theme.nom}, épisode ${episode.numero} : ${episode.alt}`}
+                      >
+                        <Image src={episode.image} alt="" widths={[360, 540]} sizes="16rem" loading="lazy" />
+                        <span class="cadre__jouer" aria-hidden="true">
+                          {episode.video ? '▶' : '+'}
+                        </span>
+                      </button>
+                      <p class="cadre__cartel" aria-hidden="true">
+                        <span>Épisode {episode.numero}</span>
+                        {episode.titre}
+                      </p>
+                    </li>
+                  )),
+                )}
+              </ul>
+            </div>
+          </div>
+
           <div class="tascru__tete">
             <p class="surtitre">
               <span class="filet" aria-hidden="true">
@@ -430,31 +478,39 @@ const lettresContact = [...accueil.contact.titre];
             <h2 class="titre" id="titre-tascru">
               {media.nom}
             </h2>
-            <p>{media.texte}</p>
           </div>
-          <div class="manege">
-            <ul
-              class:list={['manege__axe', { 'manege__axe--large': manege.length > 8 }]}
-              id="manege"
-              role="list"
-            >
-              {manege.map((episode) => (
-                <li class="episode" aria-hidden={episode.copie ? 'true' : undefined}>
-                  <Image
-                    src={episode.image}
-                    alt={episode.copie ? '' : `Miniature T’as cru : ${episode.question}`}
-                    widths={[360, 720]}
-                    sizes="(max-width: 48rem) 30vw, 13rem"
-                    loading="lazy"
-                  />
-                </li>
-              ))}
-            </ul>
+
+          <div class="galerie__theme" aria-live="polite">
+            <p class="galerie__semaine" id="galerie-semaine">
+              Semaine {themes[0]?.semaine}
+            </p>
+            <p class="galerie__nom" id="galerie-nom">
+              {themes[0]?.nom}
+            </p>
+            <p class="galerie__aide">Cliquez sur un épisode pour le regarder</p>
           </div>
+
           <div class="tascru__pied">
-            <a class="bouton bouton--aplat" href={media.lien} target="_blank" rel="noopener noreferrer">
-              Voir les vidéos sur LinkedIn
-            </a>
+            <nav class="galerie__themes" aria-label="Aller à un thème">
+              {themes.map((theme, t) => (
+                <button
+                  class="galerie__onglet"
+                  type="button"
+                  data-semaine={`Semaine ${theme.semaine}`}
+                  aria-current={t === 0 ? 'true' : undefined}
+                >
+                  {theme.nom}
+                </button>
+              ))}
+            </nav>
+            <div class="tascru__liens">
+              <a class="bouton bouton--aplat" href={lien('/tascru/')}>
+                Tous les épisodes
+              </a>
+              <a class="bouton bouton--contour" href={media.lien} target="_blank" rel="noopener noreferrer">
+                Suivre sur LinkedIn
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -563,6 +619,8 @@ const lettresContact = [...accueil.contact.titre];
         </div>
       </section>
     </main>
+
+    <LecteurEpisode />
 
     <script>
       import '../scripts/accueil/scene.js';

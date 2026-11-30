@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { contact, media } from '../../src/data/site';
+import { contact, media, parkcraft } from '../../src/data/site';
 
 /** Amène la visite à une progression précise d’une section épinglée. */
 async function aller(page: Page, section: string, progression: number) {
@@ -71,18 +71,70 @@ test.describe('Page d’accueil', () => {
     await expect(page.locator('#compte')).toHaveText(String(total).padStart(2, '0'));
   });
 
-  test('présente la série vidéo « T’as cru ? » avec des miniatures d’épisodes', async ({ page }) => {
+  test('« T’as cru ? » : une galerie par thème, et chaque cadre ouvre le lecteur', async ({ page }) => {
     await page.goto('/');
     const section = page.locator('#tascru');
     await expect(section.getByRole('heading', { level: 2 })).toContainText('T’as cru');
-    await expect(section).toContainText('Une vidéo par jour');
-    await expect(section.getByRole('img', { name: /^Miniature T’as cru/ })).toHaveCount(
-      media.episodes.length,
+    await expect(section.locator('.cadre')).toHaveCount(media.episodes.length);
+    await expect(section.getByRole('link', { name: 'Tous les épisodes' })).toHaveAttribute(
+      'href',
+      '/tascru/',
     );
-    await expect(section.getByRole('link', { name: /Voir les vidéos sur LinkedIn/ })).toHaveAttribute(
+    await expect(section.getByRole('link', { name: 'Suivre sur LinkedIn' })).toHaveAttribute(
       'href',
       'https://www.linkedin.com/company/glmprime/',
     );
+
+    // Un bouton par thème ; le thème affiché au centre suit l’avancée dans la galerie.
+    const semaines = [...new Set(media.episodes.map((e) => e.semaine))].sort((a, b) => b - a);
+    const themes = section.getByRole('navigation', { name: 'Aller à un thème' }).getByRole('button');
+    await expect(themes).toHaveCount(semaines.length);
+    await expect(page.locator('html')).not.toHaveClass(/chargement/, { timeout: 10_000 });
+    const nom = page.locator('#galerie-nom');
+    await expect(nom).toHaveText(media.themes[semaines[0] ?? 0] ?? '');
+    await aller(page, '#tascru', 0.98);
+    await expect(nom).toHaveText(media.themes[semaines.at(-1) ?? 0] ?? '');
+
+    // Le bouton d’un thème amène à sa salle.
+    await themes.nth(2).click();
+    await expect(nom).toHaveText(media.themes[semaines[2] ?? 0] ?? '');
+    await expect(themes.nth(2)).toHaveAttribute('aria-current', 'true');
+
+    // Le lecteur s’ouvre sur l’épisode, et se ferme avec Échap.
+    const cadre = section.locator('.cadre__bouton').first();
+    await cadre.dispatchEvent('click');
+    const lecteur = page.locator('#lecteur');
+    await expect(lecteur).toBeVisible();
+    await expect(lecteur.getByRole('heading')).toHaveText((await cadre.getAttribute('data-titre')) ?? '');
+    await page.keyboard.press('Escape');
+    await expect(lecteur).toBeHidden();
+  });
+
+  test('Parkcraft : sa carte mène à sa page produit, qui propose une démo', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.locator('#projets').getByRole('link', { name: /Découvrir le produit/ }),
+    ).toHaveAttribute('href', '/parkcraft/');
+    await page.goto('/parkcraft/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(parkcraft.titre);
+    const demo = page.getByRole('link', { name: /Demander une démo/ }).first();
+    await expect(demo).toHaveAttribute('href', `/contact/?sujet=${encodeURIComponent(parkcraft.demo.sujet)}`);
+    await demo.click();
+    await expect(page.locator('#contact-sujet')).toHaveValue(parkcraft.demo.sujet);
+  });
+
+  test('la bibliothèque « T’as cru ? » range tous les épisodes par semaine', async ({ page }) => {
+    await page.goto('/tascru/');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('T’as cru');
+    await expect(page.locator('.episode')).toHaveCount(media.episodes.length);
+    const semaines = new Set(media.episodes.map((e) => e.semaine));
+    await expect(page.getByRole('heading', { level: 2, name: /^Semaine \d+/ })).toHaveCount(semaines.size);
+    // Tant que l’hébergement des vidéos n’est pas renseigné, aucune vidéo n’est proposée.
+    const avecVideo = media.videos ? media.episodes.filter((e) => e.video).length : 0;
+    await expect(page.locator('.episode [data-video]')).toHaveCount(avecVideo);
+    await page.locator('.episode__media').first().click();
+    await expect(page.locator('#lecteur')).toBeVisible();
+    await expect(page.locator('#lecteur').getByRole('link', { name: /LinkedIn/ })).toBeVisible();
   });
 
   test('les photos de l’équipe sont nettes, et passent en couleur au survol', async ({ page, isMobile }) => {

@@ -5,17 +5,25 @@ name: Déploiement OVH
 # sur « oui » (Settings → Secrets and variables → Actions → Variables). Tant que le site est publié
 # sur GitHub Pages (voir pages.yml), ce workflow reste inactif sur main.
 #
-# Secrets à créer une fois dans GitHub (Settings → Secrets and variables → Actions) :
+# Secrets à créer une fois dans GitHub (Settings → Secrets and variables → Actions), l’un ou l’autre :
+# - par clé SSH (transfert rsync, le plus rapide) :
 #   OVH_SSH_HOST         serveur SSH, ex. ssh.cluster131.hosting.ovh.net
 #   OVH_SSH_USER         identifiant SSH de l’hébergement
 #   OVH_SSH_KEY          clé privée SSH dédiée au déploiement (voir README)
 #   OVH_SSH_KNOWN_HOSTS  facultatif : empreinte du serveur (sortie de « ssh-keyscan <serveur> »)
+# - par mot de passe FTP (transfert lftp), si la clé SSH n’est pas configurée :
+#   SFTP_HOST, SFTP_USER, SFTP_PASSWORD, SFTP_PORT (22 : SFTP ; 21 : FTP chiffré)
 # Aucun identifiant n’est écrit dans le dépôt.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      essai:
+        description: 'Essai à blanc : afficher ce qui serait envoyé, sans rien modifier'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -54,22 +62,27 @@ jobs:
       - name: Refuser tout contenu provisoire
         run: npm run verifier:production
 
-      - name: Vérifier les secrets
+      - name: Choisir le mode de transfert
+        id: mode
         env:
           OVH_SSH_HOST: ${{ secrets.OVH_SSH_HOST }}
           OVH_SSH_USER: ${{ secrets.OVH_SSH_USER }}
           OVH_SSH_KEY: ${{ secrets.OVH_SSH_KEY }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
         run: |
-          manquants=""
-          [ -n "$OVH_SSH_HOST" ] || manquants="$manquants OVH_SSH_HOST"
-          [ -n "$OVH_SSH_USER" ] || manquants="$manquants OVH_SSH_USER"
-          [ -n "$OVH_SSH_KEY" ] || manquants="$manquants OVH_SSH_KEY"
-          if [ -n "$manquants" ]; then
-            echo "::error::Secrets manquants :$manquants (voir README, « Déploiement automatique »)."
+          if [ -n "$OVH_SSH_HOST" ] && [ -n "$OVH_SSH_USER" ] && [ -n "$OVH_SSH_KEY" ]; then
+            echo "mode=ssh" >> "$GITHUB_OUTPUT"
+          elif [ -n "$SFTP_HOST" ] && [ -n "$SFTP_USER" ] && [ -n "$SFTP_PASSWORD" ]; then
+            echo "mode=sftp" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Aucun accès configuré : OVH_SSH_HOST/USER/KEY ou SFTP_HOST/USER/PASSWORD (voir README, « Déploiement automatique »)."
             exit 1
           fi
 
       - name: Préparer la connexion SSH
+        if: steps.mode.outputs.mode == 'ssh'
         env:
           OVH_SSH_HOST: ${{ secrets.OVH_SSH_HOST }}
           OVH_SSH_KEY: ${{ secrets.OVH_SSH_KEY }}
@@ -87,10 +100,12 @@ jobs:
           fi
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Transférer le site
+      - name: Transférer le site (SSH)
+        if: steps.mode.outputs.mode == 'ssh'
         env:
           OVH_SSH_HOST: ${{ secrets.OVH_SSH_HOST }}
           OVH_SSH_USER: ${{ secrets.OVH_SSH_USER }}
+          ESSAI: ${{ inputs.essai }}
         run: |
           ssh_cmd="ssh -i $HOME/.ssh/deploiement -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes"
           cible="$OVH_SSH_USER@$OVH_SSH_HOST"
@@ -103,15 +118,52 @@ jobs:
           # La configuration du formulaire et le dossier des limites d’envoi sont à côté de www/ :
           # ils ne sont jamais touchés. .well-known/acme-challenge/ (validation des certificats) est
           # préservé ; le reste de .well-known/ (security.txt) vient du site construit.
-          rsync --recursive --links --perms --chmod=D755,F644 --compress --checksum \
+          essai=""
+          [ "$ESSAI" = "true" ] && essai="--dry-run" && echo "::notice::Essai à blanc : rien n’est modifié sur le serveur."
+          rsync --recursive --links --perms --chmod=D755,F644 --compress --checksum $essai \
             --delete --delay-updates --exclude='.well-known/acme-challenge/' --itemize-changes \
             -e "$ssh_cmd" dist/ "$cible:$DOSSIER_DISTANT/"
 
+      - name: Installer lftp
+        if: steps.mode.outputs.mode == 'sftp'
+        run: sudo apt-get update -q && sudo apt-get install -y -q lftp
+
+      - name: Transférer le site (SFTP)
+        if: steps.mode.outputs.mode == 'sftp'
+        env:
+          HOST: ${{ secrets.SFTP_HOST }}
+          USER: ${{ secrets.SFTP_USER }}
+          PASS: ${{ secrets.SFTP_PASSWORD }}
+          PORT: ${{ secrets.SFTP_PORT }}
+          ESSAI: ${{ inputs.essai }}
+        run: |
+          # Même règle que par SSH : le dossier distant devient une copie exacte de dist/, sauf
+          # .well-known/acme-challenge/ (validation des certificats). Ce qui est à côté de www/
+          # (configuration du formulaire, démos) n’est jamais touché.
+          options="--reverse --delete --verbose --parallel=4 --exclude .well-known/acme-challenge/"
+          [ "$ESSAI" = "true" ] && options="$options --dry-run" && echo "::notice::Essai à blanc : rien n’est modifié sur le serveur."
+          # Port 21 : FTP chiffré (TLS obligatoire) ; sinon SFTP (port 22 par défaut).
+          if [ "$PORT" = "21" ]; then adresse="ftp://$HOST"; else adresse="sftp://$HOST"; fi
+          # Le mot de passe passe par l’environnement (LFTP_PASSWORD), jamais par la ligne de commande.
+          export LFTP_PASSWORD="$PASS"
+          lftp --env-password -u "$USER" -p "${PORT:-22}" "$adresse" <<EOF
+          set sftp:auto-confirm yes
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set net:max-retries 2
+          set net:timeout 30
+          cd $DOSSIER_DISTANT || exit 1
+          lcd dist
+          mirror $options . .
+          bye
+          EOF
+
       - name: Nettoyer la clé
-        if: always()
+        if: always() && steps.mode.outputs.mode == 'ssh'
         run: rm -f ~/.ssh/deploiement
 
       - name: Contrôler le site en ligne
+        if: ${{ !inputs.essai }}
         run: |
           url="https://www.glmprime.com/"
           code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$url" || true)

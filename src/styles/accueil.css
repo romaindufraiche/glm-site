@@ -800,6 +800,29 @@ button:focus-visible {
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
 }
+/* Un produit que GLM vend : toute la carte mène à sa page. */
+.projet__produit {
+  justify-self: start;
+  padding: 0.55rem 0.9rem;
+  background: var(--encre);
+  color: var(--ivoire);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.projet__produit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+.projet__produit::after {
+  content: ' →';
+}
+.projet__produit:hover,
+.projet__produit:focus-visible {
+  background: var(--accent);
+}
 .projet h3 {
   font-family: var(--font-titre);
   font-weight: 400;
@@ -957,73 +980,235 @@ button:focus-visible {
 }
 
 /* ================================================================ */
-/* T’as cru ? : le manège des épisodes                               */
+/* T’as cru ? : la galerie, une salle par thème                       */
 /* ================================================================ */
 #tascru {
-  height: 360vh;
+  height: 900vh;
 }
-.tascru__tete {
-  position: absolute;
-  top: calc(var(--nav-h) + 1.5rem);
-  left: var(--gutter);
-  right: var(--gutter);
-  display: grid;
-  justify-items: center;
-  text-align: center;
-  gap: 0.6rem;
-  z-index: 2;
-}
-.tascru__tete h2 {
-  font-size: clamp(3rem, 1.6rem + 6vw, 8rem);
-  line-height: 0.95;
-}
-.tascru__tete p {
-  color: var(--encre-douce);
-  max-width: 34rem;
-}
-.manege {
+/* Le couloir : le point de fuite est au centre de l’écran, là où s’affiche le thème. */
+.galerie {
   position: absolute;
   inset: 0;
-  perspective: 1600px;
-  perspective-origin: 50% 30%;
+  perspective: 900px;
+  perspective-origin: 50% 52%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 55%, #f6f2ea 0 35%, #ebe4d6 100%);
 }
-.manege__axe {
+.galerie__monde {
   position: absolute;
   left: 50%;
-  top: 63%;
+  top: 52%;
   width: 0;
   height: 0;
   transform-style: preserve-3d;
 }
-.episode {
-  --l: min(13rem, 30vw);
+/* Le sol du parcours : des dalles posées le long du tracé, bordées de deux filets. */
+.galerie__piste,
+.galerie__cadres {
+  transform-style: preserve-3d;
 }
-/* Au-delà de huit épisodes, les miniatures se resserrent pour que le manège tienne à l’écran. */
-.manege__axe--large .episode {
-  --l: min(9.5rem, 21vw);
-}
-.episode {
+.galerie__piste i {
   position: absolute;
-  width: var(--l);
-  left: calc(var(--l) / -2);
-  top: calc(var(--l) * -0.625);
-  aspect-ratio: 4 / 5;
-  border: 1px solid var(--encre);
-  background: var(--nuit);
+  left: 0;
+  top: 0;
+  background:
+    linear-gradient(
+      to right,
+      rgb(11 21 51 / 0.4) 0 2px,
+      transparent 2px calc(100% - 2px),
+      rgb(11 21 51 / 0.4) calc(100% - 2px)
+    ),
+    linear-gradient(to bottom, rgb(11 21 51 / 0.08) 0 2px, transparent 2px), #e6dfd1;
+  backface-visibility: visible;
 }
-.episode img {
+.galerie__cadres {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+}
+.cadre {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.cadre__bouton {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 6px solid var(--nuit);
+  background: var(--nuit);
+  cursor: pointer;
+  box-shadow: 0 1.4rem 2.4rem rgb(11 21 51 / 0.28);
+}
+.cadre__bouton img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
+.cadre__jouer {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  background: var(--nuit);
+  color: var(--ivoire);
+  transition: background 150ms;
+}
+.cadre__bouton:hover .cadre__jouer,
+.cadre__bouton:focus-visible .cadre__jouer {
+  background: var(--corail);
+}
+.cadre__bouton:focus-visible,
+.galerie__onglet:focus-visible {
+  outline: 3px solid var(--corail);
+  outline-offset: 3px;
+}
+/* Le cartel, sous chaque cadre, comme dans un musée. */
+.cadre__cartel {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.6rem;
+  background: var(--ivoire);
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+.cadre__cartel span {
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--encre-douce);
+}
+
+.tascru__tete {
+  position: absolute;
+  top: calc(var(--nav-h) + 1rem);
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  pointer-events: none;
+}
+.tascru__tete h2 {
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem);
+  line-height: 1;
+}
+/* Le thème de la salle, au centre de l’écran, au fond du couloir. */
+.galerie__theme {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  translate: -50% -50%;
+  width: min(30rem, 52vw);
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 1.1rem 1.4rem;
+  background: rgb(242 238 229 / 0.88);
+  box-shadow: 0 0 2.5rem 1.5rem rgb(242 238 229 / 0.88);
+  text-align: center;
+  pointer-events: none;
+}
+.galerie__semaine {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--encre-douce);
+}
+.galerie__nom {
+  font-family: var(--font-titre);
+  font-size: clamp(1.6rem, 1rem + 2.6vw, 3.2rem);
+  line-height: 1.05;
+}
+.galerie__aide {
+  font-size: 0.8rem;
+  color: var(--encre-douce);
+}
+.galerie__theme.arrive > * {
+  animation: theme-arrive 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.galerie__theme.arrive > :nth-child(2) {
+  animation-delay: 60ms;
+}
+@keyframes theme-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+}
+
 .tascru__pied {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 2rem;
+  bottom: 1.25rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+.galerie__themes {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  z-index: 2;
+  gap: 0.4rem;
+  width: min(100%, 64rem);
+  padding: 0 var(--gutter);
+}
+.galerie__onglet {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--encre);
+  background: rgb(242 238 229 / 0.85);
+  color: var(--encre);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.galerie__onglet:hover {
+  background: rgb(11 21 51 / 0.08);
+}
+.galerie__onglet[aria-current='true'] {
+  background: var(--encre);
+  color: var(--ivoire);
+}
+.tascru__liens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+@media (max-width: 48rem) {
+  .galerie__themes {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .galerie__onglet {
+    flex: none;
+  }
+  .tascru__liens .bouton {
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+  }
+  .galerie__theme {
+    width: 64vw;
+    padding: 0.6rem 0.8rem;
+    box-shadow: 0 0 1rem 0.4rem rgb(242 238 229 / 0.88);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .galerie__theme.arrive > * {
+    animation: none;
+  }
 }
 
 /* ================================================================ */
@@ -1254,10 +1439,40 @@ button:focus-visible {
   overflow: visible;
   padding: calc(var(--nav-h) + 3rem) 0 4rem;
 }
+.statique .galerie,
+.statique .galerie__monde,
+.statique .tascru__tete,
+.statique .galerie__theme,
+.statique .tascru__pied {
+  position: relative;
+  inset: auto;
+  left: auto;
+  top: auto;
+  translate: none;
+  width: auto;
+  height: auto;
+  perspective: none;
+}
+.statique .galerie__piste,
+.statique .galerie__theme,
+.statique .galerie__themes {
+  display: none;
+}
+.statique .galerie__cadres {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+  padding: 0 var(--gutter);
+}
+.statique .cadre {
+  position: relative;
+  width: auto !important;
+  transform: none !important;
+}
 .statique .methode__rail,
 .statique .projets__tete,
 .statique .equipe__tete,
-.statique .tascru__tete,
 .statique .vision__cap,
 .statique .principes,
 .statique .contact__corps,
@@ -1272,13 +1487,11 @@ button:focus-visible {
   flex-wrap: wrap;
   padding: 0;
 }
-.statique .maquette,
-.statique .manege {
+.statique .maquette {
   position: relative;
   perspective: none;
 }
-.statique .anneau,
-.statique .manege__axe {
+.statique .anneau {
   position: relative;
   left: auto;
   top: auto;
@@ -1290,8 +1503,7 @@ button:focus-visible {
   padding: 0 var(--gutter);
   transform: none !important;
 }
-.statique .projet,
-.statique .episode {
+.statique .projet {
   position: relative;
   left: auto;
   top: auto;
@@ -1299,9 +1511,7 @@ button:focus-visible {
   min-height: 24rem;
   transform: none !important;
 }
-.statique .episode:nth-child(n + 5) {
-  display: none;
-}
+
 .statique .associe {
   position: relative;
   clip-path: none;
@@ -1325,11 +1535,7 @@ button:focus-visible {
 .statique .contact__titre span {
   transform: none;
 }
-.statique .tascru__pied {
-  position: relative;
-  bottom: auto;
-  margin-top: 2rem;
-}
+
 .statique .etape {
   --q: 1;
   --r: 1;

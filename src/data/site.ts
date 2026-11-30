@@ -53,6 +53,11 @@ export interface Projet {
   video?: string;
   animation?: AnimationProjet;
   lien?: { url: string; libelle: string };
+  /**
+   * Produit que GLM vend : sa carte mène à sa page dédiée (chemin interne, ex. « /parkcraft/ »),
+   * avec un bouton pour demander une démo.
+   */
+  page?: { chemin: string; libelle: string };
   /** Projet d’exemple : la carte affiche la mention « Exemple ». À retirer une fois le vrai projet saisi. */
   exemple?: boolean;
 }
@@ -158,7 +163,7 @@ export const contact = {
   whatsappMessage: 'Bonjour GLM, je souhaite échanger sur un projet.',
   /** Script PHP de traitement du formulaire, déposé avec le site sur OVH (voir public/contact.php). */
   endpoint: '/contact.php',
-  sujets: ['Web & communication', 'Automatisation & IA', 'Robotique', 'Autre'],
+  sujets: ['Web & communication', 'Automatisation & IA', 'Robotique', 'Démo Parkcraft', 'Autre'],
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -217,6 +222,24 @@ export const expertises: Expertise[] = [
 // Projets décrits par les associés, captures du dossier Drive « Site / Projets ».
 // L’ordre alterne les domaines (robotique, web, IA…) : c’est l’ordre de l’anneau.
 export const projets: Projet[] = [
+  {
+    nom: 'Parkcraft, le configurateur 3D de parcs aquatiques',
+    client: 'Produit GLM',
+    calibre: 'web',
+    description:
+      'Notre logiciel pour concevoir un parc aquatique gonflable en 3D : on choisit un lac, une piscine ou son vrai plan d’eau, un parc conforme est proposé aussitôt, avec son devis. On l’ajuste à la souris, on le visite avec ses baigneurs, puis on demande le devis.',
+    points: [
+      'Scène 3D dans le navigateur',
+      'Générateur de parcs',
+      'Règles de sécurité',
+      'Devis en temps réel',
+    ],
+    image: {
+      fichier: 'parkcraft.webp',
+      alt: 'Parkcraft : un parc aquatique gonflable généré sur un lac, avec son prix, sa capacité et ses dimensions.',
+    },
+    page: { chemin: '/parkcraft/', libelle: 'Découvrir le produit' },
+  },
   {
     nom: 'L’échiquier autonome',
     client: 'Projet R&D',
@@ -444,7 +467,30 @@ export const vision: { cap: string; principes: { titre: string; texte: string; a
 /* ------------------------------------------------------------------ */
 
 /** Série vidéo quotidienne de vulgarisation publiée par GLM sur LinkedIn. */
-export const media = {
+/**
+ * Un épisode de « T’as cru ? ». Sa miniature (1080 × 1350) est src/assets/tascru/semaine<N>-ep<M>.png ;
+ * sa vidéo, quand elle est en ligne, s’appelle semaine<N>-ep<M>.mp4 sur l’hébergement des vidéos.
+ */
+export interface Episode {
+  semaine: number;
+  numero: number;
+  /** L’idée reçue, en titre de la miniature. */
+  titre: string;
+  /** Ce que dit Hugo sur la miniature. */
+  replique: string;
+  /** La vidéo est déposée sur l’hébergement des vidéos (voir docs/videos.md). */
+  video?: boolean;
+}
+
+export const media: {
+  nom: string;
+  surtitre: string;
+  texte: string;
+  lien: string;
+  videos: string | undefined;
+  themes: Record<number, string>;
+  episodes: Episode[];
+} = {
   nom: 'T’as cru\u00a0?',
   surtitre: 'Une vidéo par jour',
   texte:
@@ -452,73 +498,385 @@ export const media = {
   /** Page où suivre la série : la page LinkedIn de GLM. */
   lien: 'https://www.linkedin.com/company/glmprime/',
   /**
-   * Miniatures d’épisodes déjà publiés ou prêts, déposées dans src/assets/tascru/ (format 1080 × 1350).
-   * `question` sert de texte alternatif : la phrase que la miniature met en avant.
+   * Adresse du dossier des vidéos (bucket Google Cloud Storage ou NAS), terminée par « / ».
+   * Tant qu’elle n’est pas renseignée, une miniature ouvre l’épisode en grand avec un lien vers
+   * LinkedIn ; dès qu’elle l’est, elle lance la vidéo. Voir docs/videos.md.
    */
+  videos: 'https://pub-1695d81aec2b4ce480b6a4a895c48c12.r2.dev/',
+  /** Le thème de chaque semaine, tel qu’il figure en haut des miniatures. */
+  themes: {
+    2: 'Ouvrir le capot de l’IA',
+    3: 'Comment une IA lit et écrit',
+    4: 'La machine derrière l’IA',
+    5: 'Où vivent les données',
+    6: 'Les métiers de la data',
+    7: 'Gouvernance et qualité des données',
+    8: 'Gérer un projet',
+    9: 'Créer son entreprise',
+  },
+  /** Du plus récent au plus ancien. */
   episodes: [
     {
-      miniature: 'semaine4-ep3.png',
-      question:
-        'Une usine de puces en quelques mois\u00a0? Hugo\u00a0: « On construit en France, et c’est réglé\u00a0! »',
+      semaine: 9,
+      numero: 2,
+      titre: 'Auto-entrepreneur, pas une vraie boîte\u00a0?',
+      replique: 'Un petit boulot à côté\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine4-ep2.png',
-      question:
-        'Une puce, c’est du plastique\u00a0? Hugo\u00a0: « Un bout de plastique noir avec des pattes\u00a0! »',
+      semaine: 9,
+      numero: 1,
+      titre: 'SAS ou SARL, c’est pareil\u00a0?',
+      replique: 'Juste quatre lettres différentes\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine4-ep1.png',
-      question:
-        'L’IA, c’est un jeu vidéo\u00a0? Hugo\u00a0: « Elle tourne sur des cartes graphiques, donc… »',
+      semaine: 8,
+      numero: 5,
+      titre: 'La mise en prod, c’est un bouton\u00a0?',
+      replique: 'On appuie, et c’est fini\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine3-ep5.png',
-      question:
-        'Réentraîner l’IA avec mes docs\u00a0? Hugo\u00a0: « Je commande des cartes graphiques\u00a0! »',
+      semaine: 8,
+      numero: 4,
+      titre: 'Un sprint, c’est l’épuisement\u00a0?',
+      replique: 'On bosse jour et nuit\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine3-ep4.png',
-      question:
-        'L’IA m’a trouvé un livre… qui existe\u00a0? Hugo\u00a0: « Titre, auteur, année\u00a0: tout y est\u00a0! »',
+      semaine: 8,
+      numero: 3,
+      titre: 'Agile, c’est sans plan\u00a0?',
+      replique: 'On improvise\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine3-ep3.png',
-      question: 'Un robot dans ChatGPT\u00a0? Hugo\u00a0: « Il y a un robot géant caché dans l’IA\u00a0? »',
+      semaine: 8,
+      numero: 2,
+      titre: 'Le cycle en V, c’est dépassé\u00a0?',
+      replique: 'Une méthode de dinosaure\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine3-ep2.png',
-      question:
-        'L’IA a un dictionnaire\u00a0? Hugo\u00a0: « Elle connaît la définition de chaque mot\u00a0! »',
+      semaine: 8,
+      numero: 1,
+      titre: 'On fonce, on verra en route\u00a0?',
+      replique: 'Pas besoin de plan\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine3-ep1.png',
-      question:
-        'L’IA ne sait même pas lire\u00a0? Hugo\u00a0: « Elle ne sait même pas compter les lettres\u00a0! »',
+      semaine: 7,
+      numero: 5,
+      titre: 'Sans les noms, c’est anonyme\u00a0?',
+      replique: 'J’ai supprimé la colonne des noms\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine2-ep5.png',
-      question:
-        'Supprimée, c’est effacé\u00a0? Hugo\u00a0: « Je supprime, et pouf\u00a0! Disparue pour toujours\u00a0! »',
+      semaine: 7,
+      numero: 4,
+      titre: 'Le RGPD, c’est des cookies\u00a0?',
+      replique: 'Je clique “accepter” et basta\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine2-ep4.png',
-      question:
-        'Je l’ai corrigée, elle a appris\u00a0? Hugo\u00a0: « Demain, il le saura pour tout le monde\u00a0! »',
+      semaine: 7,
+      numero: 3,
+      titre: 'Chaque service a son chiffre\u00a0?',
+      replique: 'Chacun son chiffre, c’est normal\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine2-ep3.png',
-      question:
-        'L’IA a un vrai cerveau\u00a0? Hugo\u00a0: « Elle a des neurones, donc elle pense comme nous\u00a0! »',
+      semaine: 7,
+      numero: 2,
+      titre: 'Une petite erreur, ça ne change rien\u00a0?',
+      replique: 'Personne ne verra la différence\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine2-ep2.png',
-      question:
-        'ChatGPT recopie ses réponses\u00a0? Hugo\u00a0: « C’est une énorme base de données de réponses\u00a0! »',
+      semaine: 7,
+      numero: 1,
+      titre: 'La gouvernance, c’est de la paperasse\u00a0?',
+      replique: 'Des règles pour ralentir tout le monde\u00a0!',
+      video: true,
     },
     {
-      miniature: 'semaine2-ep1.png',
-      question:
-        'L’IA est en panne\u00a0? Hugo\u00a0: « Elle m’a juste écrit un texte au lieu de réserver\u00a0! »',
+      semaine: 6,
+      numero: 5,
+      titre: 'Le CDO, c’est le chef du wifi\u00a0?',
+      replique: 'Celui qui gère le wifi\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 6,
+      numero: 4,
+      titre: 'Le data manager, c’est le chef\u00a0?',
+      replique: 'Il donne les ordres\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 6,
+      numero: 3,
+      titre: 'Le data scientist prédit l’avenir\u00a0?',
+      replique: 'Comme une boule de cristal\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 6,
+      numero: 2,
+      titre: 'Engineer, analyst\u00a0: c’est pareil\u00a0?',
+      replique: 'Juste un titre plus classe\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 6,
+      numero: 1,
+      titre: 'Data analyst\u00a0: des jolis graphiques\u00a0?',
+      replique: 'Un camembert, et c’est plié\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 5,
+      numero: 5,
+      titre: 'Un data lake, c’est un vrai lac\u00a0?',
+      replique: 'Un lac sous le data center, pour refroidir\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 5,
+      numero: 4,
+      titre: 'Mon tableau de bord est magique\u00a0?',
+      replique: 'Il se met à jour tout seul\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 5,
+      numero: 3,
+      titre: 'Le SQL, c’est illisible\u00a0?',
+      replique: 'Un langage de développeurs, pas pour moi\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 5,
+      numero: 2,
+      titre: 'Une base de données, c’est un Excel\u00a0?',
+      replique: 'Je gère tout avec un tableur\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 5,
+      numero: 1,
+      titre: 'Mes photos sont dans les nuages\u00a0?',
+      replique: 'Personne ne sait où, c’est génial\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 4,
+      numero: 5,
+      titre: 'Une question, une bouteille d’eau\u00a0?',
+      replique: 'J’arrête l’IA\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 4,
+      numero: 4,
+      titre: 'La RAM coûte une fortune\u00a0?',
+      replique: 'C’est encore les vendeurs qui se gavent\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 4,
+      numero: 3,
+      titre: 'Une usine de puces en quelques mois\u00a0?',
+      replique: 'On construit en France, et c’est réglé\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 4,
+      numero: 2,
+      titre: 'Une puce, c’est du plastique\u00a0?',
+      replique: 'Un bout de plastique noir avec des pattes\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 4,
+      numero: 1,
+      titre: 'L’IA, c’est un jeu vidéo\u00a0?',
+      replique: 'Elle tourne sur des cartes graphiques, donc…',
+      video: true,
+    },
+    {
+      semaine: 3,
+      numero: 5,
+      titre: 'Réentraîner l’IA avec mes docs\u00a0?',
+      replique: 'Je commande des cartes graphiques\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 3,
+      numero: 4,
+      titre: 'L’IA m’a trouvé un livre… qui existe\u00a0?',
+      replique: 'Titre, auteur, année\u00a0: tout y est\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 3,
+      numero: 3,
+      titre: 'Un robot dans ChatGPT\u00a0?',
+      replique: 'Il y a un robot géant caché dans l’IA\u00a0?',
+      video: true,
+    },
+    {
+      semaine: 3,
+      numero: 2,
+      titre: 'L’IA a un dictionnaire\u00a0?',
+      replique: 'Elle connaît la définition de chaque mot\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 3,
+      numero: 1,
+      titre: 'L’IA ne sait même pas lire\u00a0?',
+      replique: 'Elle ne sait même pas compter les lettres\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 2,
+      numero: 5,
+      titre: 'Supprimée, c’est effacé\u00a0?',
+      replique: 'Je supprime, et pouf\u00a0! Disparue pour toujours\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 2,
+      numero: 4,
+      titre: 'Je l’ai corrigée, elle a appris\u00a0?',
+      replique: 'Demain, il le saura pour tout le monde\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 2,
+      numero: 3,
+      titre: 'L’IA a un vrai cerveau\u00a0?',
+      replique: 'Elle a des neurones, donc elle pense comme nous\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 2,
+      numero: 2,
+      titre: 'ChatGPT recopie ses réponses\u00a0?',
+      replique: 'C’est une énorme base de données de réponses\u00a0!',
+      video: true,
+    },
+    {
+      semaine: 2,
+      numero: 1,
+      titre: 'L’IA est en panne\u00a0?',
+      replique: 'Elle m’a juste écrit un texte au lieu de réserver\u00a0!',
+      video: true,
     },
   ],
-} as const;
+};
+
+/* ------------------------------------------------------------------ */
+/* Produit : Parkcraft                                                */
+/* ------------------------------------------------------------------ */
+
+/** Page produit de Parkcraft (/parkcraft/). Captures dans src/assets/parkcraft/ (1440 × 900). */
+export const parkcraft = {
+  nom: 'Parkcraft',
+  surtitre: 'Produit GLM · Configurateur 3D',
+  titre: 'Concevez un parc aquatique gonflable en 3D, devis compris.',
+  texte:
+    'Parkcraft propose en quelques secondes un parc conforme aux règles de sécurité, sur un lac, dans une piscine ou sur votre vrai plan d’eau. Vos clients l’ajustent, le visitent en 3D et vous envoient leur demande de devis.',
+  capture: {
+    fichier: 'lac.webp',
+    alt: 'Un parc aquatique gonflable généré sur un lac, avec son prix, sa capacité et ses dimensions.',
+  },
+  pour: [
+    {
+      titre: 'Fabricants',
+      texte:
+        'Un configurateur à votre catalogue, qui transforme les visiteurs en demandes de devis qualifiées.',
+    },
+    {
+      titre: 'Loueurs et exploitants',
+      texte: 'Des propositions d’agencement chiffrées, et le suivi de vos modules saison après saison.',
+    },
+    {
+      titre: 'Bases de loisirs et piscines',
+      texte:
+        'Voir le parc sur votre plan d’eau avant de l’acheter, et le présenter à vos élus ou à votre direction.',
+    },
+  ],
+  etapes: [
+    {
+      titre: 'Choisir le terrain',
+      texte: 'Un lac imaginaire, un bassin de 25 ou 50 m, ou votre vrai plan d’eau retrouvé sur la carte.',
+    },
+    {
+      titre: 'Recevoir un parc',
+      texte: 'Un parc cohérent est généré aussitôt, selon le public, la capacité, l’intensité et le budget.',
+    },
+    {
+      titre: 'L’ajuster',
+      texte:
+        'Glisser-déposer, aimantation des modules, tracé à main levée : les règles et le devis suivent en direct.',
+    },
+    {
+      titre: 'Demander le devis',
+      texte: 'Le parc est enregistré et transmis à l’équipe commerciale, avec le message du client.',
+    },
+  ],
+  fonctions: [
+    {
+      titre: 'Scène 3D dans le navigateur',
+      texte: 'Plan d’eau, plage, ombres, ligne de sécurité : rien à installer.',
+    },
+    { titre: 'Générateur de parcs', texte: 'Des propositions cohérentes à l’infini, dans le budget fixé.' },
+    {
+      titre: 'Assistant conversationnel',
+      texte:
+        'Le client décrit son projet en français, l’assistant rédige le cahier des charges et propose un parc.',
+    },
+    {
+      titre: 'Contrôle des règles',
+      texte:
+        '15 règles de conception (distances, profondeur, zones de glisse, accès, surveillance) vérifiées en continu.',
+    },
+    { titre: 'Devis en temps réel', texte: 'Total, capacité, emprise, nomenclature et produits à prévoir.' },
+    {
+      titre: 'Vrai terrain',
+      texte: 'Recherche d’adresse, contour réel du lac, plan d’ancrage GPS exportable.',
+    },
+    { titre: 'Mode visite', texte: 'Des baigneurs animés et une caméra cinématique pour présenter le parc.' },
+    {
+      titre: 'Espace commercial',
+      texte: 'Comptes clients, projets, devis, clients à relancer et parc installé.',
+    },
+  ],
+  galerie: [
+    {
+      fichier: 'piscine.webp',
+      alt: 'Un parc gonflable dans un bassin de 25 mètres, avec plage dallée et local technique.',
+      legende: 'En piscine : bassins de 25 ou 50 m, modèles prêts à l’emploi.',
+    },
+    {
+      fichier: 'jouer.webp',
+      alt: 'Mode visite : des baigneurs animés parcourent les modules gonflables sur le lac.',
+      legende: 'En mode visite : le parc s’anime, avec ses baigneurs.',
+    },
+    {
+      fichier: 'demarrage.webp',
+      alt: 'Écran de départ de Parkcraft : bac à sable, piscine ou vrai terrain.',
+      legende: 'Au démarrage : trois façons de commencer, un parc proposé tout de suite.',
+    },
+  ],
+  demo: {
+    titre: 'Voyons ce que Parkcraft peut faire pour vous.',
+    texte:
+      'Nous vous le présentons en visio, sur votre catalogue ou votre plan d’eau, puis nous l’adaptons à votre marque : vos modules, vos prix, vos couleurs.',
+    bouton: 'Demander une démo',
+    sujet: 'Démo Parkcraft',
+  },
+};

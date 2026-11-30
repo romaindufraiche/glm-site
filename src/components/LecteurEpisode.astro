@@ -1,0 +1,209 @@
+---
+import { media } from '../data/site';
+
+/**
+ * Lecteur des épisodes de « T’as cru ? », partagé par l’accueil et la bibliothèque.
+ * Tout bouton portant data-lecteur l’ouvre avec ses data-titre, data-replique, data-theme,
+ * data-image et, quand la vidéo est en ligne, data-video. Sans vidéo, l’épisode s’affiche en grand
+ * avec un lien vers LinkedIn.
+ */
+---
+
+<dialog class="lecteur" id="lecteur" aria-labelledby="lecteur-titre">
+  <div class="lecteur__cadre">
+    <video class="lecteur__video" controls playsinline preload="metadata" hidden></video>
+    <img class="lecteur__image" alt="" width="1080" height="1350" hidden />
+  </div>
+  <div class="lecteur__texte">
+    <p class="lecteur__theme" id="lecteur-theme"></p>
+    <h2 class="lecteur__titre" id="lecteur-titre"></h2>
+    <p class="lecteur__replique">
+      <span>Hugo :</span>
+      <span id="lecteur-replique"></span>
+    </p>
+    <a class="lecteur__lien" href={media.lien} target="_blank" rel="noopener noreferrer">
+      Suivre la série sur LinkedIn
+    </a>
+  </div>
+  <button class="lecteur__fermer" type="button" aria-label="Fermer">
+    <span aria-hidden="true">×</span>
+  </button>
+</dialog>
+
+<script>
+  const lecteur = document.querySelector<HTMLDialogElement>('#lecteur');
+  const video = lecteur?.querySelector<HTMLVideoElement>('.lecteur__video');
+  const image = lecteur?.querySelector<HTMLImageElement>('.lecteur__image');
+  const fermeture = lecteur?.querySelector('.lecteur__fermer');
+
+  if (lecteur && video && image && fermeture) {
+    const remplir = (id: string, texte: string) => {
+      const champ = lecteur.querySelector(`#${id}`);
+      if (champ) champ.textContent = texte;
+    };
+
+    const fermer = () => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      lecteur.close();
+    };
+
+    document.addEventListener('click', (evenement) => {
+      const bouton = (evenement.target as Element).closest<HTMLElement>('[data-lecteur]');
+      if (!bouton) return;
+      const d = bouton.dataset;
+      remplir('lecteur-theme', d['theme'] ?? '');
+      remplir('lecteur-titre', d['titre'] ?? '');
+      remplir('lecteur-replique', `« ${d['replique'] ?? ''} »`);
+      image.src = d['image'] ?? '';
+      if (d['video']) {
+        video.poster = d['image'] ?? '';
+        video.src = d['video'];
+      }
+      video.hidden = !d['video'];
+      image.hidden = !!d['video'];
+      lecteur.showModal();
+      if (d['video']) video.play().catch(() => {});
+    });
+
+    fermeture.addEventListener('click', fermer);
+    // Échap ferme la boîte nativement : on arrête aussi la vidéo.
+    lecteur.addEventListener('cancel', (evenement) => {
+      evenement.preventDefault();
+      fermer();
+    });
+    // Un clic sur le fond assombri ferme le lecteur.
+    lecteur.addEventListener('click', (evenement) => {
+      if (evenement.target === lecteur) fermer();
+    });
+  }
+</script>
+
+<style>
+  .lecteur {
+    /* Centré à l’écran, même si une feuille de style remet toutes les marges à zéro. */
+    margin: auto;
+    width: min(58rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 0;
+    background: var(--nuit, #0b1533);
+    color: var(--ivoire, #f2eee5);
+    overflow: auto;
+  }
+
+  .lecteur[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    animation: apparition 220ms ease-out;
+  }
+
+  .lecteur::backdrop {
+    background: rgb(11 21 51 / 0.78);
+  }
+
+  .lecteur__cadre {
+    aspect-ratio: 4 / 5;
+    max-height: calc(100dvh - 2rem);
+    background: #000;
+  }
+
+  .lecteur__video,
+  .lecteur__image {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* La vidéo ou l’image, jamais les deux. */
+  .lecteur [hidden] {
+    display: none;
+  }
+
+  .lecteur__texte {
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+    padding: 2.5rem 2rem;
+  }
+
+  .lecteur__theme {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .lecteur__titre {
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
+    line-height: 1.1;
+  }
+
+  .lecteur__replique span:first-child {
+    font-weight: 600;
+  }
+
+  .lecteur__lien {
+    justify-self: start;
+    margin-top: 0.5rem;
+    padding: 0.75rem 1.2rem;
+    border: 1px solid currentColor;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .lecteur__lien:hover {
+    background: var(--ivoire, #f2eee5);
+    color: var(--nuit, #0b1533);
+  }
+
+  .lecteur__fermer {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: rgb(11 21 51 / 0.7);
+    color: inherit;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .lecteur :focus-visible {
+    outline: 2px solid var(--ivoire, #f2eee5);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 40rem) {
+    .lecteur[open] {
+      grid-template-columns: 1fr;
+    }
+
+    .lecteur__cadre {
+      max-height: 70dvh;
+      justify-self: center;
+    }
+
+    .lecteur__texte {
+      padding: 1.25rem 1.25rem 1.75rem;
+    }
+  }
+
+  @keyframes apparition {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lecteur[open] {
+      animation: none;
+    }
+  }
+</style>

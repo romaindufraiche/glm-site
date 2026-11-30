@@ -1,4 +1,4 @@
-/* Chorégraphie au défilement : chargeur, sections épinglées, anneau des projets, manège T’as cru. */
+/* Chorégraphie au défilement : chargeur, sections épinglées, anneau des projets, galerie T’as cru. */
 (function () {
   'use strict';
   var racine = document.documentElement;
@@ -361,31 +361,254 @@
   })();
 
   /* ============================================================ */
-  /* T’as cru ? : le manège des épisodes                          */
+  /* T’as cru ? : la galerie. Le défilement fait avancer le       */
+  /* visiteur sur un parcours : entre deux thèmes, une figure     */
+  /* (virage, épingle, spirale, looping) ; sur chaque ligne       */
+  /* droite, les épisodes du thème, accrochés de part et d’autre. */
+  /* Le nom du thème s’affiche au centre ; un clic sur un cadre   */
+  /* ouvre le lecteur (LecteurEpisode.astro).                     */
   /* ============================================================ */
   (function () {
     var el = $('#tascru');
-    var axe = $('#manege');
-    var eps = $$('.episode', el);
-    var m = { R: 500 };
+    var galerie = $('.galerie', el);
+    var monde = $('#galerie');
+    var piste = $('#galerie-piste');
+    var cadres = $$('.cadre', el);
+    var onglets = $$('.galerie__onglet', el);
+    var semaine = $('#galerie-semaine');
+    var nom = $('#galerie-nom');
+    var themes = onglets.map(function (o) {
+      return { nom: o.textContent.trim(), debut: 0 };
+    });
+    var DEG = Math.PI / 180;
+    var PAS = 20;
+    var g = { P: 1000, W: 1300, F: 300, S: 520, D: 200, tourne: 26, fin: 1 };
+    // Une figure par thème, avant ses épisodes : lacet (virage, + à gauche), tangage (looping,
+    // − vers le haut), bosse (montée puis retour à plat) ; longueur en nombre de « G ».
+    var figures = [
+      { lacet: 0, tangage: 0, bosse: 0, l: 1 },
+      { lacet: 90, tangage: 0, bosse: 0, l: 2.2 },
+      { lacet: 0, tangage: -360, bosse: 0, l: 3.4 },
+      { lacet: -180, tangage: 0, bosse: -12, l: 3 },
+      { lacet: 360, tangage: 0, bosse: -18, l: 4.6 },
+      { lacet: -90, tangage: 0, bosse: 14, l: 2.2 },
+      { lacet: 0, tangage: -360, bosse: 0, l: 3.4 },
+      { lacet: 120, tangage: 0, bosse: 0, l: 2.6 },
+    ];
+    var chemin = [];
+    var actif = -1;
+
+    function adoucir(u) {
+      return u * u * (3 - 2 * u);
+    }
+
+    // Direction d’avancée pour un lacet et un tangage donnés (repère CSS : y vers le bas, −z devant).
+    function avant(lacet, tangage) {
+      var l = lacet * DEG;
+      var t = tangage * DEG;
+      return [-Math.cos(t) * Math.sin(l), Math.sin(t), -Math.cos(t) * Math.cos(l)];
+    }
+
+    // Point du parcours à la distance s : position, lacet, tangage.
+    function point(s) {
+      var i = clamp(s / PAS, 0, chemin.length - 1);
+      var a = chemin[Math.floor(i)];
+      var b = chemin[Math.ceil(i)];
+      var f = i - Math.floor(i);
+      return {
+        x: mix(a.x, b.x, f),
+        y: mix(a.y, b.y, f),
+        z: mix(a.z, b.z, f),
+        lacet: mix(a.lacet, b.lacet, f),
+        tangage: mix(a.tangage, b.tangage, f),
+      };
+    }
+
+    function repere(p) {
+      return (
+        'translate3d(' +
+        p.x.toFixed(1) +
+        'px, ' +
+        p.y.toFixed(1) +
+        'px, ' +
+        p.z.toFixed(1) +
+        'px) rotateY(' +
+        p.lacet.toFixed(2) +
+        'deg) rotateX(' +
+        p.tangage.toFixed(2) +
+        'deg)'
+      );
+    }
+
+    function placer() {
+      var petit = window.innerWidth < 768;
+      g.P = petit ? 640 : 1000;
+      g.F = petit ? 210 : 300;
+      g.W = petit ? Math.max(560, window.innerWidth * 1.6) : Math.min(1400, window.innerWidth);
+      g.S = petit ? 380 : 520;
+      g.G = petit ? 900 : 1300;
+      g.tourne = petit ? 36 : 26;
+      galerie.style.perspective = g.P + 'px';
+
+      // 1. Le tracé : une suite de figures et de lignes droites, échantillonnée tous les PAS px.
+      var segments = [];
+      var position = [];
+      var t = -1;
+      cadres.forEach(function (c) {
+        var ti = +c.dataset.t;
+        if (ti !== t) {
+          t = ti;
+          var fig = figures[t % figures.length];
+          segments.push({ fig: fig, l: fig.l * g.G, theme: t });
+          segments.push({ l: g.S * 0.7 });
+        } else segments.push({ l: g.S });
+        position.push(segments.length);
+      });
+      segments.push({ l: g.G * 1.5 });
+      chemin = [];
+      var x = 0;
+      var y = 0;
+      var z = 0;
+      var lacet = 0;
+      var tangage = 0;
+      var s = 0;
+      var bornes = [];
+      segments.forEach(function (seg) {
+        var l0 = lacet;
+        var t0 = tangage;
+        var n = Math.round(seg.l / PAS);
+        if (seg.theme !== undefined) themes[seg.theme].debut = s;
+        for (var k = 0; k < n; k++) {
+          if (seg.fig) {
+            var u = (k + 1) / n;
+            lacet = l0 + seg.fig.lacet * adoucir(u);
+            tangage = t0 + seg.fig.tangage * adoucir(u) + seg.fig.bosse * Math.sin(Math.PI * u);
+          }
+          chemin.push({ x: x, y: y, z: z, lacet: lacet, tangage: tangage });
+          var d = avant(lacet, tangage);
+          x += d[0] * PAS;
+          y += d[1] * PAS;
+          z += d[2] * PAS;
+          s += PAS;
+        }
+        bornes.push(s);
+      });
+      chemin.push({ x: x, y: y, z: z, lacet: lacet, tangage: tangage });
+      g.fin = s - g.G * 1.2;
+
+      // 2. Les cadres, au bout de chaque segment d’épisode, en alternance à gauche et à droite.
+      cadres.forEach(function (c, i) {
+        var cote = +c.dataset.k % 2 === 0 ? -1 : 1;
+        c.style.width = g.F + 'px';
+        var h = c.offsetHeight || g.F * 1.5;
+        c.style.margin = -h / 2 + 'px 0 0 ' + -g.F / 2 + 'px';
+        c.dataset.s = bornes[position[i] - 1];
+        c.style.transform =
+          repere(point(+c.dataset.s)) +
+          ' translate3d(' +
+          cote * (g.W / 2) +
+          'px, ' +
+          -g.F * 0.1 +
+          'px, 0) rotateY(' +
+          -cote * (90 - g.tourne) +
+          'deg)';
+      });
+
+      // 3. Le sol : des dalles le long du tracé.
+      var nb = Math.floor(s / g.D);
+      while (piste.children.length < nb) piste.appendChild(document.createElement('i'));
+      while (piste.children.length > nb) piste.lastChild.remove();
+      Array.prototype.forEach.call(piste.children, function (dalle, i) {
+        dalle.dataset.s = i * g.D;
+        dalle.style.width = g.W + 'px';
+        dalle.style.height = g.D + 2 + 'px';
+        dalle.style.margin = -(g.D + 2) / 2 + 'px 0 0 ' + -g.W / 2 + 'px';
+        dalle.style.transform =
+          repere(point(i * g.D)) + ' translate3d(0, ' + g.F * 1.1 + 'px, ' + -g.D / 2 + 'px) rotateX(90deg)';
+      });
+    }
+
+    // Profondeur d’un point du parcours vu depuis la caméra (négatif : devant elle).
+    function profondeur(cam, s) {
+      var p = point(s);
+      var dx = p.x - cam.x;
+      var dy = p.y - cam.y;
+      var dz = p.z - cam.z;
+      var l = -cam.lacet * DEG;
+      var t = -cam.tangage * DEG;
+      var z1 = -dx * Math.sin(l) + dz * Math.cos(l);
+      return dy * Math.sin(t) + z1 * Math.cos(t);
+    }
+
+    function choisir(t) {
+      if (t === actif) return;
+      actif = t;
+      semaine.textContent = onglets[t].dataset.semaine;
+      nom.textContent = themes[t].nom;
+      var panneau = nom.parentNode;
+      panneau.classList.remove('arrive');
+      void panneau.offsetWidth;
+      panneau.classList.add('arrive');
+      onglets.forEach(function (b, i) {
+        if (i === t) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      });
+    }
+
     enregistrer(
       el,
       function (p) {
-        var phi = -20 - p * 300;
-        axe.style.transform = 'rotateX(-9deg) rotateY(' + phi.toFixed(2) + 'deg)';
-        eps.forEach(function (e, i) {
-          var a = i * (360 / eps.length);
-          e.style.transform = 'rotateY(' + a + 'deg) translateZ(' + m.R + 'px)';
-          // Les cartes vues de dos (à l’arrière du manège) s’effacent.
-          var face = Math.cos(((a + phi) * Math.PI) / 180);
-          e.style.opacity = (0.18 + 0.82 * lin(face, -0.2, 0.35)).toFixed(3);
+        if (!chemin.length) return;
+        var c = lin(p, 0.02, 0.98) * g.fin;
+        var cam = point(c);
+        // La caméra regarde un peu devant elle et s’incline dans les virages.
+        var vise = point(c + g.G * 0.25);
+        var roulis = clamp((vise.lacet - cam.lacet) * 0.35, -18, 18);
+        var oeil = { x: cam.x, y: cam.y, z: cam.z, lacet: vise.lacet, tangage: vise.tangage };
+        monde.style.transform =
+          'rotateZ(' +
+          roulis.toFixed(2) +
+          'deg) rotateX(' +
+          (-vise.tangage).toFixed(2) +
+          'deg) rotateY(' +
+          (-vise.lacet).toFixed(2) +
+          'deg) translate3d(' +
+          (-cam.x).toFixed(1) +
+          'px, ' +
+          (-cam.y).toFixed(1) +
+          'px, ' +
+          (-cam.z).toFixed(1) +
+          'px)';
+        // Ce qui est derrière la caméra disparaît ; ce qui est loin s’estompe.
+        var visibles = cadres.concat(Array.prototype.slice.call(piste.children));
+        visibles.forEach(function (e) {
+          var s = +e.dataset.s;
+          var ecart = s - c;
+          if (ecart < -g.S || ecart > g.G * 4) {
+            e.style.visibility = 'hidden';
+            return;
+          }
+          var zv = profondeur(oeil, s);
+          e.style.visibility = zv > g.P * 0.6 ? 'hidden' : 'visible';
+          e.style.opacity = lin(ecart, g.G * 3.6, g.G * 2).toFixed(3);
         });
+        var t = 0;
+        themes.forEach(function (th, i) {
+          if (c >= th.debut - g.G * 0.3) t = i;
+        });
+        choisir(t);
       },
-      function () {
-        var l = eps[0].offsetWidth;
-        m.R = (l * 1.08) / (2 * Math.tan(Math.PI / eps.length));
-      },
+      placer,
     );
+
+    // Les boutons de thème amènent directement au début de la figure du thème.
+    onglets.forEach(function (o, t) {
+      o.addEventListener('click', function () {
+        var p = 0.02 + clamp(themes[t].debut / g.fin, 0, 1) * 0.96;
+        var y = el.getBoundingClientRect().top + window.scrollY + p * (el.offsetHeight - window.innerHeight);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      });
+    });
   })();
 
   /* ============================================================ */
