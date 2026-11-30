@@ -34,6 +34,13 @@ export function initFormulaireContact(): void {
   const libelleBouton = racine?.querySelector<HTMLElement>('[data-formulaire-bouton-libelle]');
   if (!racine || !form || !alerte || !succes || !bouton || !libelleBouton) return;
 
+  // Un lien peut choisir le sujet à l’avance : /contact/?sujet=Démo%20Parkcraft.
+  const sujetDemande = new URLSearchParams(window.location.search).get('sujet');
+  const choixSujet = form.querySelector<HTMLSelectElement>('[name="sujet"]');
+  if (sujetDemande && choixSujet && [...choixSujet.options].some((o) => o.value === sujetDemande)) {
+    choixSujet.value = sujetDemande;
+  }
+
   const libelleInitial = libelleBouton.textContent ?? 'Envoyer le message';
   const emailDirect = racine.closest('[data-email-direct]')?.getAttribute('data-email-direct') ?? '';
 
