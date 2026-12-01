@@ -382,18 +382,22 @@
     });
     var DEG = Math.PI / 180;
     var PAS = 20;
-    var g = { P: 1000, W: 1300, F: 300, S: 520, D: 200, tourne: 26, fin: 1 };
+    var g = { P: 1000, W: 1300, F: 300, S: 520, D: 120, tourne: 26, fin: 1 };
     // Une figure par thème, avant ses épisodes : lacet (virage, + à gauche), tangage (looping,
     // − vers le haut), bosse (montée puis retour à plat) ; longueur en nombre de « G ».
+    // Un looping se décale sur le côté pendant la figure (decale, en largeurs de piste) : la
+    // piste en sortie longe la piste d’entrée au lieu de se superposer à elle.
+    // Les virages restent à plat et les bosses en ligne droite : une piste qui tourne en montant
+    // se vrille, et ses dalles, qui ne peuvent être que planes, laisseraient des jours.
     var figures = [
-      { lacet: 0, tangage: 0, bosse: 0, l: 1 },
+      { lacet: 0, tangage: 0, bosse: -12, l: 2 },
       { lacet: 90, tangage: 0, bosse: 0, l: 2.2 },
-      { lacet: 0, tangage: -360, bosse: 0, l: 3.4 },
-      { lacet: -180, tangage: 0, bosse: -12, l: 3 },
-      { lacet: 360, tangage: 0, bosse: -18, l: 4.6 },
-      { lacet: -90, tangage: 0, bosse: 14, l: 2.2 },
-      { lacet: 0, tangage: -360, bosse: 0, l: 3.4 },
-      { lacet: 120, tangage: 0, bosse: 0, l: 2.6 },
+      { lacet: 0, tangage: -360, bosse: 0, l: 3.4, decale: 1.3 },
+      { lacet: -180, tangage: 0, bosse: 0, l: 3 },
+      { lacet: 150, tangage: 0, bosse: 0, l: 3.6 },
+      { lacet: 0, tangage: 0, bosse: 10, l: 2 },
+      { lacet: 0, tangage: -360, bosse: 0, l: 3.4, decale: -1.3 },
+      { lacet: -120, tangage: 0, bosse: 0, l: 2.6 },
     ];
     var chemin = [];
     var actif = -1;
@@ -440,6 +444,81 @@
       );
     }
 
+    // Bord du sol à la distance s : côté −1 (gauche) ou 1 (droite), sous le parcours.
+    function bord(s, cote) {
+      var p = point(s);
+      var l = p.lacet * DEG;
+      var t = p.tangage * DEG;
+      var lx = (cote * g.W) / 2;
+      var ly = g.F * 1.1;
+      // rotateY(lacet) rotateX(tangage) appliqués au vecteur (lx, ly, 0).
+      var b = ly * Math.cos(t);
+      var c = ly * Math.sin(t);
+      return [p.x + lx * Math.cos(l) + c * Math.sin(l), p.y + b, p.z - lx * Math.sin(l) + c * Math.cos(l)];
+    }
+
+    function moins(a, b) {
+      return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    }
+    function scal(a, b) {
+      return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    }
+    function vect(a, b) {
+      return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    }
+    function unite(a) {
+      var n = Math.sqrt(scal(a, a)) || 1;
+      return [a[0] / n, a[1] / n, a[2] / n];
+    }
+
+    // Matrice CSS qui pose un élément w × h exactement sur le quadrilatère a (début gauche),
+    // b (début droite), c (fin gauche), d (fin droite) : les dalles épousent la courbe, sans
+    // jour ni chevauchement, dans les virages comme dans les loopings.
+    function dalle(a, b, c, d, w, h) {
+      var u = unite(moins(b, a));
+      var n = unite(vect(u, moins(c, a)));
+      var v = vect(n, u);
+      function plan(q) {
+        var r = moins(q, a);
+        return [scal(r, u), scal(r, v)];
+      }
+      var p1 = plan(b);
+      var p2 = plan(c);
+      var p3 = plan(d);
+      // Homographie du carré unité vers (0,0), p1, p2, p3.
+      var sx = p3[0] - p1[0] - p2[0];
+      var sy = p3[1] - p1[1] - p2[1];
+      var dx1 = p1[0] - p3[0];
+      var dx2 = p2[0] - p3[0];
+      var dy1 = p1[1] - p3[1];
+      var dy2 = p2[1] - p3[1];
+      var det = dx1 * dy2 - dx2 * dy1 || 1e-9;
+      var G = (sx * dy2 - dx2 * sy) / det;
+      var H = (dx1 * sy - sx * dy1) / det;
+      var A = p1[0] + G * p1[0];
+      var B = p2[0] + H * p2[0];
+      var D = p1[1] + G * p1[1];
+      var E = p2[1] + H * p2[1];
+      var m = [];
+      for (var k = 0; k < 3; k++) m.push((u[k] * A + v[k] * D + a[k] * G) / w);
+      m.push(G / w);
+      for (k = 0; k < 3; k++) m.push((u[k] * B + v[k] * E + a[k] * H) / h);
+      m.push(H / h);
+      m.push(n[0], n[1], n[2], 0, a[0], a[1], a[2], 1);
+      return (
+        'matrix3d(' +
+        m
+          .map(function (x, k) {
+            // Une dalle en parallélogramme n’a pas de perspective propre : des résidus de calcul
+            // (1e-19) feraient passer Chrome par un chemin de rendu qui rogne les calques.
+            if ((k === 3 || k === 7) && Math.abs(x) < 1e-9) return 0;
+            return +x.toPrecision(9);
+          })
+          .join(',') +
+        ')'
+      );
+    }
+
     function placer() {
       var petit = window.innerWidth < 768;
       g.P = petit ? 640 : 1000;
@@ -477,18 +556,23 @@
         var l0 = lacet;
         var t0 = tangage;
         var n = Math.round(seg.l / PAS);
+        // Côté droit au début de la figure : sens du décalage latéral.
+        var droite = [Math.cos(l0 * DEG), 0, -Math.sin(l0 * DEG)];
+        var decale = seg.fig && seg.fig.decale ? seg.fig.decale * g.W : 0;
         if (seg.theme !== undefined) themes[seg.theme].debut = s;
         for (var k = 0; k < n; k++) {
+          var pas = 0;
           if (seg.fig) {
             var u = (k + 1) / n;
+            pas = adoucir(u) - adoucir(k / n);
             lacet = l0 + seg.fig.lacet * adoucir(u);
             tangage = t0 + seg.fig.tangage * adoucir(u) + seg.fig.bosse * Math.sin(Math.PI * u);
           }
           chemin.push({ x: x, y: y, z: z, lacet: lacet, tangage: tangage });
           var d = avant(lacet, tangage);
-          x += d[0] * PAS;
+          x += d[0] * PAS + droite[0] * decale * pas;
           y += d[1] * PAS;
-          z += d[2] * PAS;
+          z += d[2] * PAS + droite[2] * decale * pas;
           s += PAS;
         }
         bornes.push(s);
@@ -514,17 +598,31 @@
           'deg)';
       });
 
-      // 3. Le sol : des dalles le long du tracé.
+      // 3. Le sol : des dalles le long du tracé, chacune posée sur les bords réels de la piste
+      // entre deux distances ; une dalle partage ses arêtes avec ses voisines.
       var nb = Math.floor(s / g.D);
       while (piste.children.length < nb) piste.appendChild(document.createElement('i'));
       while (piste.children.length > nb) piste.lastChild.remove();
-      Array.prototype.forEach.call(piste.children, function (dalle, i) {
-        dalle.dataset.s = i * g.D;
-        dalle.style.width = g.W + 'px';
-        dalle.style.height = g.D + 2 + 'px';
-        dalle.style.margin = -(g.D + 2) / 2 + 'px 0 0 ' + -g.W / 2 + 'px';
-        dalle.style.transform =
-          repere(point(i * g.D)) + ' translate3d(0, ' + g.F * 1.1 + 'px, ' + -g.D / 2 + 'px) rotateX(90deg)';
+      var gauche = bord(0, -1);
+      var droit = bord(0, 1);
+      Array.prototype.forEach.call(piste.children, function (el, i) {
+        // Un pixel de recouvrement évite les fils de jour entre deux dalles.
+        var fin = (i + 1) * g.D + 1;
+        var g2 = bord(fin, -1);
+        var d2 = bord(fin, 1);
+        el.dataset.s = i * g.D;
+        el.style.width = g.W + 'px';
+        el.style.height = g.D + 'px';
+        el.style.margin = '0';
+        el.style.transformOrigin = '0 0';
+        // Deux poses identiques à l’écran, ancrées l’une au coin gauche, l’autre au coin droit.
+        // Chrome rogne un calque 3D dont le coin d’ancrage sort de l’écran : on ancre donc
+        // chaque dalle au coin le plus proche de l’axe de la vue (voir plus bas).
+        el.poses = [dalle(gauche, droit, g2, d2, g.W, g.D), dalle(droit, gauche, d2, g2, g.W, g.D)];
+        el.face = -1;
+        el.coins = [gauche, droit, g2, d2];
+        gauche = bord((i + 1) * g.D, -1);
+        droit = bord((i + 1) * g.D, 1);
       });
     }
 
@@ -565,6 +663,16 @@
         var vise = point(c + g.G * 0.25);
         var roulis = clamp((vise.lacet - cam.lacet) * 0.35, -18, 18);
         var oeil = { x: cam.x, y: cam.y, z: cam.z, lacet: vise.lacet, tangage: vise.tangage };
+        var regard = avant(vise.lacet, vise.tangage);
+        // L’œil CSS se tient à la distance de perspective derrière la caméra.
+        var yeux = [cam.x - regard[0] * g.P, cam.y - regard[1] * g.P, cam.z - regard[2] * g.P];
+        // Écart angulaire d’un point à l’axe de la vue (tangente).
+        function ecartAxe(q) {
+          var r = moins(q, yeux);
+          var prof = scal(r, regard);
+          var lat = Math.sqrt(Math.max(0, scal(r, r) - prof * prof));
+          return lat / Math.max(prof, 1);
+        }
         monde.style.transform =
           'rotateZ(' +
           roulis.toFixed(2) +
@@ -588,9 +696,27 @@
             e.style.visibility = 'hidden';
             return;
           }
-          var zv = profondeur(oeil, s);
-          e.style.visibility = zv > g.P * 0.6 ? 'hidden' : 'visible';
-          e.style.opacity = lin(ecart, g.G * 3.6, g.G * 2).toFixed(3);
+          var cache;
+          if (e.coins) {
+            // Une dalle qui passe derrière l’œil serait mal projetée : elle s’efface dès qu’un de
+            // ses coins n’est plus franchement devant (le sol si proche est hors champ de toute façon).
+            cache = e.coins.some(function (q) {
+              return scal(moins(q, [cam.x, cam.y, cam.z]), regard) < g.P * 0.5;
+            });
+          } else cache = profondeur(oeil, s) > g.P * 0.6;
+          e.style.visibility = cache ? 'hidden' : 'visible';
+          if (e.poses && !cache) {
+            var face = ecartAxe(e.coins[0]) <= ecartAxe(e.coins[1]) ? 0 : 1;
+            if (face !== e.face) {
+              e.face = face;
+              e.style.transform = e.poses[face];
+            }
+          }
+          var proche = lin(ecart, g.G * 3.6, g.G * 2).toFixed(3);
+          // Les cadres s’estompent ; le sol, lui, reste opaque et prend la couleur de la brume :
+          // des dalles translucides laisseraient voir leurs jointures.
+          if (e.parentNode === piste) e.style.setProperty('--brume', (1 - proche).toFixed(3));
+          else e.style.opacity = proche;
         });
         var t = 0;
         themes.forEach(function (th, i) {
