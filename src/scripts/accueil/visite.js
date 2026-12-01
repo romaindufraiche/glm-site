@@ -606,8 +606,8 @@
       var gauche = bord(0, -1);
       var droit = bord(0, 1);
       Array.prototype.forEach.call(piste.children, function (el, i) {
-        // Un pixel de recouvrement évite les fils de jour entre deux dalles.
-        var fin = (i + 1) * g.D + 1;
+        // Quelques pixels de recouvrement (même couleur, opaque) effacent toute jointure.
+        var fin = (i + 1) * g.D + 6;
         var g2 = bord(fin, -1);
         var d2 = bord(fin, 1);
         el.dataset.s = i * g.D;
@@ -713,10 +713,9 @@
             }
           }
           var proche = lin(ecart, g.G * 3.6, g.G * 2).toFixed(3);
-          // Les cadres s’estompent ; le sol, lui, reste opaque et prend la couleur de la brume :
-          // des dalles translucides laisseraient voir leurs jointures.
-          if (e.parentNode === piste) e.style.setProperty('--brume', (1 - proche).toFixed(3));
-          else e.style.opacity = proche;
+          // Les cadres s’estompent ; le sol garde une couleur unie : une teinte ou une transparence
+          // propre à chaque dalle ferait apparaître des paliers.
+          if (e.parentNode !== piste) e.style.opacity = proche;
         });
         var t = 0;
         themes.forEach(function (th, i) {

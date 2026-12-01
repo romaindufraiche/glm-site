@@ -1002,25 +1002,23 @@ button:focus-visible {
   height: 0;
   transform-style: preserve-3d;
 }
-/* Le sol du parcours : un ruban continu (des dalles jointives posées par visite.js), bordé de deux filets. */
+/* Le sol du parcours : un ruban crème continu (des dalles jointives posées par visite.js), bordé de deux filets. */
 .galerie__piste,
 .galerie__cadres {
   transform-style: preserve-3d;
 }
 .galerie__piste i {
-  --brume: 0;
-  --filet: rgb(11 21 51 / calc(0.4 - 0.4 * var(--brume)));
   position: absolute;
   left: 0;
   top: 0;
   background:
     linear-gradient(
       to right,
-      var(--filet) 0 2px,
+      rgb(11 21 51 / 0.4) 0 2px,
       transparent 2px calc(100% - 2px),
-      var(--filet) calc(100% - 2px)
+      rgb(11 21 51 / 0.4) calc(100% - 2px)
     ),
-    color-mix(in srgb, #e6dfd1, #f1ece2 calc(var(--brume) * 100%));
+    #e6dfd1;
   backface-visibility: visible;
 }
 .galerie__cadres {
